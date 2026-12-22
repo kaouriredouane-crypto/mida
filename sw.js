@@ -2,15 +2,16 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.1.0-dede48f2';
+const VERSION = 'mida-1.2.0-84c314ec';
 const FILES = {
-  'index.html': 'f41b6aa07707e0b9',
-  'app.css': '0e853867eedaa60a',
-  'app/actions.js': '6a52ddab88df22c4',
+  'index.html': 'bf59e132f253b483',
+  'app.css': 'd72dbc2c1cdeda23',
+  'app/actions.js': '5ec2ec26f95eb26f',
   'app/aliments.js': '22463d1045129d0a',
-  'app/base.js': 'd9e37c3dad11b400',
+  'app/base.js': '332e5eaa408250dd',
   'app/feuilles.js': 'c001a2e4ddede554',
-  'app/journal.js': '515f3efe30fccd0b',
+  'app/journal.js': 'b2b959fabe0d627a',
+  'app/menus.js': '27e43e5b942d2cb1',
   'app/profil.js': '067368993f662c0f',
   'app/recettes.js': '36405ef17b715458',
   'calc.js': 'bbd3f4b074d6a0e3',
@@ -22,7 +23,8 @@ const FILES = {
   'icons/apple-touch-icon.png': '596696e562c92c1f',
   'icons/icon-192.png': 'd45b9119b3045bea',
   'manifest.webmanifest': 'bef48ee3c9572ef3',
-  'store.js': 'd0893e26790d4733',
+  'planner.js': '7a9987ba581e7718',
+  'store.js': '8ce15774835e1996',
 };
 // --- fin du bloc ---
 

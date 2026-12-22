@@ -6,7 +6,15 @@ const actions = {
   add: el => addSheet(el.dataset.m),
   item: el => editItem(el.dataset.id),
   same: el => sameAsBefore(el.dataset.m),
-  train: () => { const d = editDay(day); d.train = !d.train; save(); haptic('medium'); render(); },
+  train: () => { const d = editDay(day); d.train = !d.train; d.set = true; save(); haptic('medium'); render(); },
+  'log-plan': el => logMeal(day, el.dataset.m),
+  'mn-log': el => logMeal(menuDate(), el.dataset.m),
+  'mn-day': el => { menuDay = +el.dataset.i; haptic('light'); render(); },
+  'mn-week': el => { menuWeek = +el.dataset.v; menuDay = null; haptic('light'); render(); },
+  'mn-make': () => makeWeek(),
+  'mn-set': () => menuSettings(),
+  'mn-meal': el => mealSheet(menuDate(), el.dataset.m),
+  'mn-shop': () => shopSheet(),
   'new-recipe': () => recipeSheet(null),
   food: el => foodSheet(el.dataset.id),
   filter: el => applyFilter($('#view'), shelf, el),
@@ -24,7 +32,7 @@ const actions = {
   export: exportData,
   import: () => $('#imp').click(),
   diag: () => openSheet(`<ul class="log">${Diag.list().map(x => `<li><b>${esc(x.w)}</b> ${esc(x.m)}${x.n ? ` (${x.n} fois)` : ''}</li>`).join('')}</ul>`, { title: 'Journal des erreurs' }),
-  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, ton profil, tes recettes et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); applySettings(); save(true); render(); toast('Tout est effacé', () => { S = old; applySettings(); save(true); render(); }); }, true),
+  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, tes menus, ton profil, tes recettes et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); applySettings(); save(true); render(); toast('Tout est effacé', () => { S = old; applySettings(); save(true); render(); }); }, true),
 };
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.tab'); if (t) { setTab(t.dataset.tab); return; }
