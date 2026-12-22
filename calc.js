@@ -50,5 +50,18 @@ window.MidaCalc = (function () {
     const t = sum(d.parts.map(([c, g]) => { const x = byId(c); if (!x) throw new Error(`${d.id} : ingrédient ${c} absent`); return scale(x, g); }));
     return Object.fromEntries(KEYS.map(k => [k, t[k] * 100 / d.weight]));
   }
-  return { GOALS, ACTIVITY, KEYS, target, scale, sum, dish, bmi };
+  const FATS = ['17270', '17440', '16400', '17900'], SUGAR = '31016';
+  const LEVELS = { h: { peu: .5, normal: 1, fort: 1.6 }, s: { sans: 0, peu: .45, normal: 1, fort: 1.5 } };
+  const lv = (k, v) => Object.hasOwn(LEVELS[k], v) ? LEVELS[k][v] : 1;
+  /** Réglages possibles d'un plat : matière grasse de cuisson, sucre des boissons. */
+  const knobs = d => ({ h: d.dish && !d.mine && !['pain', 'galette', 'douceur', 'boisson'].includes(d.kind) && d.parts.some(p => FATS.includes(p[0])), s: d.dish && !d.mine && d.kind === 'boisson' && d.parts.some(p => p[0] === SUGAR) });
+  /** Le même plat avec plus ou moins d'huile (`h`) ou de sucre (`s`). Le poids du plat suit. */
+  function tune(d, o, byId) {
+    const k = knobs(d), h = k.h ? lv('h', o.h) : 1, s = k.s ? lv('s', o.s) : 1;
+    if (h === 1 && s === 1) return d;
+    const parts = d.parts.map(([c, g]) => [c, g * (k.h && FATS.includes(c) ? h : k.s && c === SUGAR ? s : 1)]);
+    const weight = d.weight + parts.reduce((a, p, i) => a + p[1] - d.parts[i][1], 0);
+    const t = { ...d, parts, weight }; return Object.assign(t, dish(t, byId));
+  }
+  return { LEVELS, knobs, tune, GOALS, ACTIVITY, KEYS, target, scale, sum, dish, bmi };
 })();

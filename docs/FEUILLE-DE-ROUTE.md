@@ -1,11 +1,11 @@
 # Feuille de route de Mida
 
-Validée le 22 décembre 2026. Statut : **lot 1 fait**, lots 2 à 5 à valider un par un.
+Validée le 22 décembre 2026. Statut : **lots 1 et 2 faits**, lots 3 à 5 à valider un par un.
 
 | Lot | Contenu |
 |---|---|
 | **1. Journal** (fait) | Profil et objectif, aliments, premiers plats marocains, portions maison, total du jour |
-| **2. Cuisine** | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
+| **2. Cuisine** (fait) | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
 | **3. Menus** | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
 | **4. Suivi** | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
 | **5. Extras** | Mode Ramadan, code-barres (demande Internet) |

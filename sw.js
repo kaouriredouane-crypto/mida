@@ -2,26 +2,27 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.0.0-f177401c';
+const VERSION = 'mida-1.1.0-ba0739fd';
 const FILES = {
-  'index.html': '487adf57c43cefca',
-  'app.css': 'c5792a8d36c1a66e',
-  'app/actions.js': '23e71863d55a32a2',
-  'app/aliments.js': '036590d8fe31d4e6',
-  'app/base.js': 'c3e6b1fa4611adb6',
+  'index.html': 'f41b6aa07707e0b9',
+  'app.css': '0e853867eedaa60a',
+  'app/actions.js': '6a52ddab88df22c4',
+  'app/aliments.js': '9f746e09a18df773',
+  'app/base.js': 'd9e37c3dad11b400',
   'app/feuilles.js': 'c001a2e4ddede554',
-  'app/journal.js': 'effaf305104bf4ba',
-  'app/profil.js': '6c2776c77ed5f058',
-  'calc.js': 'da9c3da8e02080d2',
-  'catalog.js': '440165c9c245a52d',
+  'app/journal.js': '515f3efe30fccd0b',
+  'app/profil.js': '067368993f662c0f',
+  'app/recettes.js': '36405ef17b715458',
+  'calc.js': 'bbd3f4b074d6a0e3',
+  'catalog.js': '2c402e79d005e71d',
   'diag.js': '79088121bfea55c9',
-  'dishes.js': '13a538830538db47',
+  'dishes.js': '6b39782d428be392',
   'foods.js': '74e7f39abd28d92c',
   'fx.js': '298393db2ce36dfe',
   'icons/apple-touch-icon.png': '596696e562c92c1f',
   'icons/icon-192.png': 'd45b9119b3045bea',
   'manifest.webmanifest': 'bef48ee3c9572ef3',
-  'store.js': 'c70c5104a6822920',
+  'store.js': 'd0893e26790d4733',
 };
 // --- fin du bloc ---
 

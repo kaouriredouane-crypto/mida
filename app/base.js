@@ -11,7 +11,7 @@ const MACROS = [['p', 'Protéines'], ['g', 'Glucides'], ['l', 'Lipides']];
 const defaults = () => ({
   v: 1, savedAt: 0, days: {},
   profile: { sex: null, birth: null, height: null, weight: null, activity: 'light', sessions: 3, goal: 'recomp' },
-  favs: [], settings: { haptics: true },
+  favs: [], recipes: [], settings: { haptics: true, oil: 'normal', sugar: 'normal', bread: 'd-khobz', khobz: 240 },
   meta: { createdAt: Date.now(), lastExport: null, hideInstall: false },
 });
 let S = defaults(), dirty = false, saveT = null;
@@ -26,7 +26,7 @@ async function flush() {
 async function syncFromStore() {
   if (dirty || stack.length || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) return;
   const d = await Store.load();
-  if (d && (d.savedAt || 0) > S.savedAt) { S = Store.sanitize(d, defaults); render(); }
+  if (d && (d.savedAt || 0) > S.savedAt) { S = Store.sanitize(d, defaults); applySettings(); render(); }
 }
 if (bc) bc.onmessage = ev => { if (ev.data > S.savedAt) syncFromStore(); };
 window.addEventListener('pagehide', flush);
@@ -55,6 +55,9 @@ const dayOf = k => S.days[k] || { train: false, items: [] };
 const editDay = k => S.days[k] || (S.days[k] = { train: false, items: [] });
 const targetOf = k => Calc.target(S.profile, dayOf(k).train, dparse(k));
 
+/** Habitudes de cuisine choisies dans le profil. */
+const habits = () => ({ h: S.settings.oil, s: S.settings.sugar });
+const OIL = { peu: 'Peu', normal: 'Normal', fort: 'Riche' }, SWEET = { sans: 'Sans', peu: 'Peu', normal: 'Normal', fort: 'Très' };
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
   plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14'), chev: svg('M9 6l6 6-6 6'), back: svg('M15 6l-6 6 6 6'), search: svg('M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-4-4'),

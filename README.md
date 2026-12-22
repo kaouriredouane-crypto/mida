@@ -5,7 +5,8 @@ Journal alimentaire pour iPhone, pensé pour la cuisine marocaine et méditerran
 ## Ce que fait l'app
 - **Objectif** : calories, protéines, lipides et glucides selon le profil et le but, avec plus de glucides les jours de séance.
 - **Journal** : quatre repas par jour, portions maison (bol, louche, quart de pain, assiette), reprise du repas de la veille, ajout rapide.
-- **Plats maison** : 35 plats marocains calculés à partir de leurs ingrédients, recette visible dans la fiche.
+- **Plats maison** : 61 plats marocains et 21 méditerranéens calculés à partir de leurs ingrédients. Huile, sucre et pain se règlent par plat ou une fois pour toutes dans le profil.
+- **Mes recettes** : de zéro ou en adaptant un plat, calculées par part.
 - **Aliments** : plus de 3 200 aliments de la table Ciqual.
 - **Sauvegarde** : export et import par fichier.
 
