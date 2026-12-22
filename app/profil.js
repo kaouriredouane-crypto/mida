@@ -21,6 +21,11 @@ function viewProfile() {
     <h3>Ton but</h3>${picks('goal', Calc.GOALS, p.goal)}
     <h3>Tes journées, hors sport</h3>${picks('activity', Calc.ACTIVITY, p.activity)}
     <h3>Séances de musculation par semaine</h3>${seg('sessions', [0, 1, 2, 3, 4, 5, 6].map(n => [n, n]), p.sessions)}
+    <h3>Ta cuisine</h3><section class="card kitchen"><p>Appliqué d'office aux plats de Mida. Tu peux changer plat par plat.</p>
+      <div><span>Huile et beurre</span>${seg('oil', Object.entries(OIL), S.settings.oil)}</div>
+      <div><span>Sucre dans le thé et les jus</span>${seg('sugar', Object.entries(SWEET), S.settings.sugar)}</div>
+      <div><span>Ton pain habituel</span>${seg('bread', [['d-khobz', 'Blanc'], ['d-khobz-complet', 'Complet'], ['d-khobz-orge', 'Orge']], S.settings.bread)}</div>
+      <label class="ln"><span>Poids d'un pain rond entier</span><span><input data-f="khobz" inputmode="numeric" maxlength="4" value="${S.settings.khobz}"><i>g</i></span></label></section>
     <p class="src">Mida donne des repères, pas un avis médical. En cas de grossesse, de diabète, de maladie ou de traitement, parles-en d'abord à un professionnel de santé.</p>
     <h3>Tes données</h3><section class="card menu"><p>Tout reste sur ce téléphone. ${S.meta.lastExport ? `Dernière sauvegarde le ${DL.format(new Date(S.meta.lastExport))}.` : 'Aucune sauvegarde pour l\'instant.'}</p>
       <button data-a="export">${ICON.share}Exporter une sauvegarde</button><button data-a="import">${ICON.load}Importer une sauvegarde</button><button data-a="set" data-k="haptics" aria-pressed="${S.settings.haptics}">${ICON.bolt}Vibrations : ${S.settings.haptics ? 'oui' : 'non'}</button><button class="danger" data-a="reset">${ICON.trash}Tout effacer</button></section>
@@ -35,6 +40,8 @@ function setNumber(el) {
   el.setAttribute('aria-invalid', el.value !== '' && !ok); save(); $('#goal').innerHTML = goalCard();
 }
 
+function setKhobz(el) { const v = num(el.value), ok = v != null && v >= 60 && v <= 1000; el.setAttribute('aria-invalid', !ok); if (ok) { S.settings.khobz = Math.round(v); Cat.setKhobz(S.settings.khobz); save(); } }
+
 async function exportData() {
   const file = new File([JSON.stringify(Object.assign({ app: 'mida', exportedAt: new Date().toISOString() }, S))], `mida-sauvegarde-${today()}.json`, { type: 'application/json' });
   const done = msg => { S.meta.lastExport = Date.now(); save(true); render(); toast(msg); };
@@ -48,6 +55,6 @@ async function importFile(file) {
   try { if (file.size < 3e7) d = JSON.parse(await file.text()); } catch (e) { d = null; }
   if (!d || d.app !== 'mida' || !d.days) { toast('Ce fichier n\'est pas une sauvegarde Mida'); return; }
   const n = Store.sanitize(d, defaults), k = Object.keys(n.days).length;
-  confirmSheet('Importer cette sauvegarde ?', `Elle contient ${k} jour${k > 1 ? 's' : ''}. Elle remplacera ce qui est sur ce téléphone.`, 'Remplacer mes données', () => { const old = S; S = n; save(true); applySettings(); render(); toast('Sauvegarde importée', () => { S = old; save(true); applySettings(); render(); }); });
+  confirmSheet('Importer cette sauvegarde ?', `Elle contient ${k} jour${k > 1 ? 's' : ''}. Elle remplacera ce qui est sur ce téléphone.`, 'Remplacer mes données', () => { const old = S; S = n; applySettings(); save(true); render(); toast('Sauvegarde importée', () => { S = old; applySettings(); save(true); render(); }); });
 }
-const applySettings = () => FX.setHaptics(S.settings.haptics);
+const applySettings = () => { FX.setHaptics(S.settings.haptics); Cat.setKhobz(S.settings.khobz); Cat.setMine(S.recipes); };

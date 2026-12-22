@@ -49,7 +49,14 @@ window.MidaStore = (function () {
     if (!n || kcal == null) return null;
     const o = { id: id(x.id) || Math.random().toString(36).slice(2, 12), m: oneOf(x.m, MEALS, 'midi'), ref: id(x.ref), n, q: nb(x.q, 0, 10000), u: str(x.u, 40), c: nb(x.c, 0, 10000), kcal };
     ['p', 'g', 'l', 'f'].forEach(k => { o[k] = nb(x[k], 0, 5000); });
+    if (Object.keys(C.LEVELS.h).includes(x.h)) o.h = x.h; if (Object.keys(C.LEVELS.s).includes(x.s)) o.s = x.s;
     return o;
+  }
+  /** Recette personnelle : ingrédients de la table ou plats de Mida, jamais une autre recette personnelle. */
+  function recipe(x) {
+    if (!isObj(x) || !/^r-[A-Za-z0-9]{1,40}$/.test(x.id)) return null;
+    const name = str(x.name, 80), parts = (Array.isArray(x.parts) ? x.parts : []).slice(0, 60).filter(p => Array.isArray(p) && id(p[0]) && !/^r-/.test(p[0]) && nb(p[1], .1, 20000) != null).map(p => [p[0], nb(p[1], .1, 20000)]);
+    return name && parts.length ? { id: x.id, name, parts, servings: nb(x.servings, 1, 100) || 1, weight: nb(x.weight, 1, 100000) } : null;
   }
   function sanitize(d, defaults) {
     const b = defaults(); if (!isObj(d)) return b;
@@ -65,7 +72,8 @@ window.MidaStore = (function () {
       v: 1, savedAt: ts(d.savedAt) || 0, days,
       profile: { sex: oneOf(p.sex, ['m', 'f'], null), birth: nb(p.birth, year - 100, year - 12), height: nb(p.height, 120, 230), weight: nb(p.weight, 30, 300), activity: oneOf(p.activity, Object.keys(C.ACTIVITY), 'light'), sessions: Math.round(nb(p.sessions, 0, 7) ?? 3), goal: oneOf(p.goal, Object.keys(C.GOALS), 'recomp') },
       favs: [...new Set((Array.isArray(d.favs) ? d.favs : []).map(id).filter(Boolean))].slice(0, 500),
-      settings: { haptics: s.haptics !== false },
+      recipes: [...new Map((Array.isArray(d.recipes) ? d.recipes : []).slice(0, 500).map(recipe).filter(Boolean).map(r => [r.id, r])).values()],
+      settings: { haptics: s.haptics !== false, oil: oneOf(s.oil, Object.keys(C.LEVELS.h), 'normal'), sugar: oneOf(s.sugar, Object.keys(C.LEVELS.s), 'normal'), bread: oneOf(s.bread, ['d-khobz', 'd-khobz-complet', 'd-khobz-orge'], 'd-khobz'), khobz: Math.round(nb(s.khobz, 60, 1000) || 240) },
       meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true },
     };
   }

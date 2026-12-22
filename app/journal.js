@@ -26,11 +26,12 @@ function weekStrip() {
     return `<button class="wd ${k === day ? 'on' : ''} ${k === today() ? 'now' : ''}" data-a="day" data-d="${k}" aria-label="${esc(cap(DF.format(dparse(k))))}, ${f0(kc)} kcal" ${k === day ? 'aria-current="date"' : ''}><span>${'LMMJVSD'[i]}</span><i><em style="height:${h}%"></em></i><b class="num">${dparse(k).getDate()}</b></button>`;
   }).join('')}<button class="wk" data-a="day" data-d="${dshift(day, 7)}" aria-label="Semaine suivante">${ICON.chev}</button></div>`;
 }
+const extra = x => `${x.h && x.h !== 'normal' ? (x.h === 'peu' ? ' · peu d\'huile' : ' · riche en huile') : ''}${x.s && x.s !== 'normal' ? { sans: ' · sans sucre', peu: ' · peu sucré', fort: ' · très sucré' }[x.s] : ''}`;
 const qty = x => x.u && x.u !== 'g' ? `${f1(x.c)} ${esc(x.u)}${x.q ? ` · ${f0(x.q)} g` : ''}` : x.q ? `${f0(x.q)} g` : 'Ajout rapide';
 function mealCard(m) {
   const list = dayOf(day).items.filter(x => x.m === m), tot = Calc.sum(list), prev = dayOf(dshift(day, -1)).items.filter(x => x.m === m);
   return `<section class="card meal"><header><h2>${MEALS[m]}</h2><span class="num">${list.length ? `${f0(tot.kcal)} kcal` : ''}</span><button class="add" data-a="add" data-m="${m}" aria-label="Ajouter au ${MEALS[m].toLowerCase()}">${ICON.plus}</button></header>
-    ${list.map(x => `<button class="row" data-a="item" data-id="${esc(x.id)}"><span><b>${esc(x.n)}</b><em>${qty(x)}</em></span><strong class="num">${f0(x.kcal)}<em>${f0(x.p)} g prot.</em></strong></button>`).join('')}
+    ${list.map(x => `<button class="row" data-a="item" data-id="${esc(x.id)}"><span><b>${esc(x.n)}</b><em>${qty(x)}${extra(x)}</em></span><strong class="num">${f0(x.kcal)}<em>${f0(x.p)} g prot.</em></strong></button>`).join('')}
     ${!list.length && prev.length ? `<button class="same" data-a="same" data-m="${m}">${ICON.copy}<span>Comme la veille : ${esc(prev.map(x => x.n).join(', '))}</span></button>` : ''}</section>`;
 }
 function viewJournal() {

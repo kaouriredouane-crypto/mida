@@ -151,3 +151,10 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mai
 @keyframes drop { from { opacity: 0; transform: translate(-50%, 16px); } }
 @media (max-width: 359px) { .day { grid-template-columns: 1fr; justify-items: center; } .macros { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* cuisine et recettes */
+.knob { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; } .knob > span { font-size: 15px; font-weight: 620; color: var(--ink-2); } .knob em { display: block; font-size: 13px; color: var(--g); min-height: 18px; } .knob .seg { background: var(--card); flex: none; } .knob .seg button { flex: 1 0 auto; min-width: 50px; padding: 0 9px; font-size: 15px; }
+.kitchen { padding: 14px 16px 4px; } .kitchen p { font-size: 14px; color: var(--ink-2); } .kitchen > div { margin-top: 12px; } .kitchen > div > span { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; } .kitchen .ln > span:last-child { flex: none; } .kitchen .ln i { width: auto; } .kitchen .ln { margin-top: 12px; border-top: 1px solid var(--line); }
+.nr { margin-top: 14px; } .recipe + .btn { margin-top: 10px; background: var(--card); }
+.pt { display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 16px; border-top: 1px solid var(--line); } .pt:first-child { border-top: 0; } .pt > span { flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; } .pt label { display: flex; align-items: center; gap: 5px; color: var(--ink-3); } .pt input { width: 74px; height: 44px; border: 0; border-radius: 12px; background: var(--soft); text-align: right; padding: 0 10px; font-weight: 700; color: var(--ink); } .pt button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-3); } .pt button svg { width: 19px; }
+.form.two { grid-template-columns: 1fr 1fr; margin-top: 16px; align-items: end; } .rc { margin-top: 4px; } .sheet .fact { margin-top: 12px; } .parts .none { font-size: 15px; padding: 20px; }

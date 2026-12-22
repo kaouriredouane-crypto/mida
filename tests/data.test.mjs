@@ -16,7 +16,7 @@ test('aliments : identifiants uniques, valeurs plausibles, noms courants tous re
     assert.ok([x.p, x.g, x.l].every(v => v >= 0) && x.p + x.g + x.l <= 104, `${x.name} ${x.p + x.g + x.l}`);
     assert.ok(Cat.portions(x).every(([n, g]) => n && g > 0));
   }
-  assert.deepEqual([...Object.keys(Cat.COMMON)].filter(c => !Cat.get(c)), []);
+  assert.deepEqual([...Object.keys(Cat.COMMON)].filter(c => !Cat.get(c)), []); assert.deepEqual(Object.keys(Cat.RAW).filter(c => !Cat.get(c)?.raw), []);
 });
 
 test('plats maison : poids cohérent et valeurs proches des exemples publiés', () => {
@@ -32,8 +32,8 @@ test('plats maison : poids cohérent et valeurs proches des exemples publiés', 
 
 test('recherche : mots de tous les jours, accents et noms marocains', () => {
   const first = q => Cat.search(q)[0]?.name;
-  for (const [q, n] of [['banane', 'Banane'], ['riz', 'Riz blanc cuit'], ['khobz', 'Khobz blanc'], ['TAJINE kefta', 'Tajine de kefta aux œufs'], ['atay', 'Thé à la menthe sucré'], ['thon', 'Thon au naturel en boîte'], ['hrira', 'Harira']]) assert.equal(first(q), n, q);
-  assert.ok(Cat.search('djaj').every(x => /poulet|rfissa/i.test(x.name)));
+  for (const [q, n] of [['banane', 'Banane'], ['riz', 'Riz blanc cuit'], ['khobz', 'Khobz blanc'], ['TAJINE kefta', 'Tajine de kefta aux œufs'], ['atay', 'Thé à la menthe'], ['thon', 'Thon au naturel en boîte'], ['hrira', 'Harira']]) assert.equal(first(q), n, q);
+  assert.ok(Cat.search('djaj').every(x => /poulet|rfissa|paella/i.test(x.name)));
   assert.equal(Cat.search('oeuf')[0].name, Cat.search('œuf')[0].name);
   assert.equal(Cat.search('xqzw').length, 0);
 });
@@ -51,4 +51,14 @@ test('objectif : calcul, jours de séance et garde-fous', () => {
   const low = Calc.target({ sex: 'f', birth: 1960, height: 155, weight: 50, activity: 'sit', sessions: 0, goal: 'cut' }, false, now); assert.ok(low.kcal >= 1200 && low.notes.length);
   assert.equal(Calc.target({ ...p, weight: null }), null);
   assert.equal(Calc.target({ ...p, weight: 140 }, false, now).p, Math.round(2 * 27 * 1.78 ** 2));
+});
+
+test('huile et sucre réglables : bornés aux plats concernés, table intacte', () => {
+  const z = Cat.get('d-zaalouk'), k0 = z.kcal, less = Cat.tune(z, { h: 'peu' }), more = Cat.tune(z, { h: 'fort' });
+  assert.ok(less.l < z.l && z.l < more.l); assert.ok(less.weight < z.weight); assert.equal(z.kcal, k0);
+  assert.equal(Cat.tune(z, { h: 'constructor' }).kcal, k0);
+  // 37,5 g d'huile en moins retirent leurs calories au plat entier, rien d'autre
+  assert.ok(Math.abs((z.kcal * z.weight - less.kcal * less.weight) / 100 - 37.5 * 9) < 6);
+  for (const id of ['d-khobz', 'd-msemen', 'd-chebakia', '9104']) assert.equal(Cat.tune(Cat.get(id), { h: 'fort', s: 'sans' }), Cat.get(id));
+  assert.ok(Cat.tune(Cat.get('d-the-menthe'), { s: 'sans' }).kcal <= 5.1);
 });

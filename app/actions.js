@@ -7,6 +7,7 @@ const actions = {
   item: el => editItem(el.dataset.id),
   same: el => sameAsBefore(el.dataset.m),
   train: () => { const d = editDay(day); d.train = !d.train; save(); haptic('medium'); render(); },
+  'new-recipe': () => recipeSheet(null),
   food: el => foodSheet(el.dataset.id),
   filter: el => applyFilter($('#view'), shelf, el),
   'go-profile': () => setTab('profil'),
@@ -16,14 +17,14 @@ const actions = {
   'close-sheet': el => closeSheet(stack.find(s => s.el.contains(el))),
   set: el => {
     const { k, v } = el.dataset;
-    if (k === 'haptics') { S.settings.haptics = !S.settings.haptics; applySettings(); } else S.profile[k] = k === 'sessions' ? +v : v;
+    if (k === 'haptics') { S.settings.haptics = !S.settings.haptics; applySettings(); } else if (['oil', 'sugar', 'bread'].includes(k)) S.settings[k] = v; else S.profile[k] = k === 'sessions' ? +v : v;
     save(); haptic('light'); const y = window.scrollY; render(); window.scrollTo(0, y);
     const same = $$(`[data-a="set"][data-k="${k}"]`).find(b => b.dataset.v === v); if (same) same.focus({ preventScroll: true });
   },
   export: exportData,
   import: () => $('#imp').click(),
   diag: () => openSheet(`<ul class="log">${Diag.list().map(x => `<li><b>${esc(x.w)}</b> ${esc(x.m)}${x.n ? ` (${x.n} fois)` : ''}</li>`).join('')}</ul>`, { title: 'Journal des erreurs' }),
-  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, ton profil et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); save(true); applySettings(); render(); toast('Tout est effacé', () => { S = old; save(true); applySettings(); render(); }); }, true),
+  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, ton profil, tes recettes et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); applySettings(); save(true); render(); toast('Tout est effacé', () => { S = old; applySettings(); save(true); render(); }); }, true),
 };
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.tab'); if (t) { setTab(t.dataset.tab); return; }
@@ -33,7 +34,7 @@ document.addEventListener('click', ev => {
   if (actions[a]) actions[a](el);
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stack.length) closeSheet(); });
-document.addEventListener('input', ev => { if (ev.target.dataset.f === 'pf') setNumber(ev.target); });
+document.addEventListener('input', ev => { if (ev.target.dataset.f === 'pf') setNumber(ev.target); if (ev.target.dataset.f === 'khobz') setKhobz(ev.target); });
 document.addEventListener('change', ev => { if (ev.target.id === 'imp' && ev.target.files[0]) { importFile(ev.target.files[0]); ev.target.value = ''; } });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { flush(); return; }
