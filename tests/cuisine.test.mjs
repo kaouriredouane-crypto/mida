@@ -70,3 +70,13 @@ test('adapter un plat, et recettes piégées écartées', async () => {
   assert.equal(await page.evaluate(() => S.recipes[0].name), 'Zaalouk, ma recette'); assert.equal(await page.evaluate(() => window.__x), undefined);
   await done(o);
 });
+
+test('après la saisie d\'un poids, le premier appui sur le bouton compte', async () => {
+  const o = await open(browser, srv.url, { state: { profile } }), { page } = o;
+  await pick(page, 'riz blanc cuit'); const ok = page.locator('.sheet >> nth=-1 >> [data-a="ok"]');
+  await ok.evaluate(b => { window.label = b.firstChild; });
+  await page.fill('.sheet >> nth=-1 >> [data-f="c"]', '2'); await page.locator('.sheet >> nth=-1 >> [data-f="c"]').blur();
+  assert.ok(await ok.evaluate(b => b.firstChild === window.label), 'le texte du bouton n\'est pas réécrit');
+  await page.fill('.sheet >> nth=-1 >> [data-f="c"]', '3'); await ok.click(); await pause(page);
+  assert.equal(await page.evaluate(k => S.days[k].items[0].c, key()), 3); await done(o);
+});

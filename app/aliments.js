@@ -92,7 +92,9 @@ function foodSheet(id, o = {}) {
     $$('.meals .chip', s.el).forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); });
     $('.fact', s.el).innerHTML = `<div class="kc"><b class="num">${f0(v.kcal)}</b><span>kcal</span></div>${MACROS.map(([k, l]) => `<div class="${k}"><b class="num">${f1(v[k])} g</b><span>${l}</span></div>`).join('')}<div><b class="num">${v.f == null ? '–' : f1(v.f) + ' g'}</b><span>Fibres</span></div>`;
     if (x.dish) $('.recipe ul', s.el).innerHTML = x.parts.map(([k, w]) => [Cat.get(k), w * g / x.weight]).filter(a => a[1] >= .5).sort((a, b) => b[1] - a[1]).map(([a, w]) => `<li><span>${esc(a.name)}</span><b class="num">${f0(w)} g</b></li>`).join('');
-    const ok = $('[data-a="ok"]', s.el); ok.disabled = !(g > 0); ok.textContent = o.pick ? 'Ajouter à la recette' : it ? 'Enregistrer' : `Ajouter au ${MEALS[m].toLowerCase()}`;
+    const ok = $('[data-a="ok"]', s.el); ok.disabled = !(g > 0); const label = o.pick ? 'Ajouter à la recette' : it ? 'Enregistrer' : `Ajouter au ${MEALS[m].toLowerCase()}`;
+    // Safari annule l'appui en cours si le texte du bouton est réécrit, même à l'identique
+    if (ok.textContent !== label) ok.textContent = label;
   };
   inp.addEventListener('input', () => { const n = num(inp.value); c = n == null ? 0 : Math.max(0, Math.min(P[u][0] === 'g' ? 5000 : 50, n)); draw(true); });
   inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
