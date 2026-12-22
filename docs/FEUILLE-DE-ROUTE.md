@@ -1,0 +1,18 @@
+# Feuille de route de Mida
+
+Validée le 22 décembre 2026. Statut : **lot 1 fait**, lots 2 à 5 à valider un par un.
+
+| Lot | Contenu |
+|---|---|
+| **1. Journal** (fait) | Profil et objectif, aliments, premiers plats marocains, portions maison, total du jour |
+| **2. Cuisine** | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
+| **3. Menus** | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
+| **4. Suivi** | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
+| **5. Extras** | Mode Ramadan, code-barres (demande Internet) |
+
+## Repères retenus
+- Dépense de repos : formule de Mifflin-St Jeor, à 10 % près pour environ 8 personnes sur 10 ([étude](https://pubmed.ncbi.nlm.nih.gov/23631843/)).
+- Protéines : 2 g par kg et par jour, dans la zone de 1,9 à 3,2 g décrite pour les personnes entraînées en déficit ([analyse](https://openrepository.aut.ac.nz/items/1aa54baf-6885-4739-aba7-df0087c3eae8/full)).
+- Déficit de 15 % pour perdre du gras en gagnant du muscle ; 20 % si la perte de gras est prioritaire. Choix de l'app, à ajuster selon le poids réel.
+- Pas de déficit avant 18 ans ni sous un IMC de 18,5.
+- Plats maison comparés aux exemples de la table marocaine du HCP : écart de moins de 35 %.

@@ -1,0 +1,81 @@
+/* Mida — état, outils et messages.
+   Les fichiers de app/ partagent la même portée et se chargent dans l'ordre d'index.html. */
+'use strict';
+
+const Diag = window.MidaDiag, Store = window.MidaStore, FX = window.MidaFX, Calc = window.MidaCalc, Cat = window.MidaCatalog;
+const TABS = ['journal', 'aliments', 'profil'];
+const MEALS = { matin: 'Petit-déjeuner', midi: 'Déjeuner', gouter: 'Goûter', soir: 'Dîner' };
+const MEALS_S = { matin: 'Matin', midi: 'Midi', gouter: 'Goûter', soir: 'Soir' };
+const MACROS = [['p', 'Protéines'], ['g', 'Glucides'], ['l', 'Lipides']];
+
+const defaults = () => ({
+  v: 1, savedAt: 0, days: {},
+  profile: { sex: null, birth: null, height: null, weight: null, activity: 'light', sessions: 3, goal: 'recomp' },
+  favs: [], settings: { haptics: true },
+  meta: { createdAt: Date.now(), lastExport: null, hideInstall: false },
+});
+let S = defaults(), dirty = false, saveT = null;
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mida') : null;
+function save(now) { dirty = true; clearTimeout(saveT); if (now) flush(); else saveT = setTimeout(flush, 200); }
+async function flush() {
+  clearTimeout(saveT); if (!dirty) return;
+  dirty = false; S.savedAt = Date.now();
+  if (!await Store.save(S)) { Diag.add('enregistrement', 'écriture impossible'); toast('Mémoire pleine : exporte tes données'); }
+  else if (bc) bc.postMessage(S.savedAt);
+}
+async function syncFromStore() {
+  if (dirty || stack.length || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) return;
+  const d = await Store.load();
+  if (d && (d.savedAt || 0) > S.savedAt) { S = Store.sanitize(d, defaults); render(); }
+}
+if (bc) bc.onmessage = ev => { if (ev.data > S.savedAt) syncFromStore(); };
+window.addEventListener('pagehide', flush);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
+const f0 = n => Math.round(n || 0).toLocaleString('fr-FR');
+const f1 = n => n == null ? '–' : (Math.round(n * 10) / 10).toLocaleString('fr-FR');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const haptic = k => FX.haptic(k);
+
+/* Les jours sont repérés par leur date locale : 2026-12-22. */
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dparse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const dshift = (k, n) => { const d = dparse(k); d.setDate(d.getDate() + n); return dkey(d); };
+const today = () => dkey(new Date());
+const DF = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const DL = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const dname = k => k === today() ? 'Aujourd\'hui' : k === dshift(today(), -1) ? 'Hier' : k === dshift(today(), 1) ? 'Demain' : cap(DF.format(dparse(k)));
+
+const dayOf = k => S.days[k] || { train: false, items: [] };
+const editDay = k => S.days[k] || (S.days[k] = { train: false, items: [] });
+const targetOf = k => Calc.target(S.profile, dayOf(k).train, dparse(k));
+
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = {
+  plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14'), chev: svg('M9 6l6 6-6 6'), back: svg('M15 6l-6 6 6 6'), search: svg('M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-4-4'),
+  heart: svg('M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z'), trash: svg('M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3'), copy: svg('M8 8h12v12H8zM16 8V4H4v12h4'),
+  share: svg('M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'), load: svg('M12 4v11M7 10l5 5 5-5M5 20h14'), bolt: svg('M13 3L5 14h6l-1 7 8-11h-6z'), dumb: svg('M6.500 6.500v11M17.500 6.500v11M3.500 9v6M20.500 9v6M6.500 12h11'),
+};
+
+let toastT, undoFn = null;
+function toast(msg, undo) {
+  const t = $('#toast'); undoFn = undo || null;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-a="undo">Annuler</button>' : ''}`;
+  t.hidden = false; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; undoFn = null; }, undo ? 5500 : 2200);
+}
+
+let tab = 'journal', day = today(), seenToday = day;
+function render(anim) {
+  const v = $('#view');
+  v.innerHTML = { journal: viewJournal, aliments: viewFoods, profil: viewProfile }[tab]();
+  if (anim) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
+  $('#tabbar').style.setProperty('--i', TABS.indexOf(tab));
+  $$('.tab').forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+}
+function setTab(t) { if (t === tab) { window.scrollTo({ top: 0, behavior: FX.reduced() ? 'auto' : 'smooth' }); return; } tab = t; haptic('light'); render(true); window.scrollTo(0, 0); }

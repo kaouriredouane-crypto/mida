@@ -1,0 +1,53 @@
+/* Mida — gestes et démarrage. */
+'use strict';
+
+const actions = {
+  day: el => { day = el.dataset.d === 'now' ? today() : el.dataset.d; haptic('light'); render(); },
+  add: el => addSheet(el.dataset.m),
+  item: el => editItem(el.dataset.id),
+  same: el => sameAsBefore(el.dataset.m),
+  train: () => { const d = editDay(day); d.train = !d.train; save(); haptic('medium'); render(); },
+  food: el => foodSheet(el.dataset.id),
+  filter: el => applyFilter($('#view'), shelf, el),
+  'go-profile': () => setTab('profil'),
+  'hide-install': () => { S.meta.hideInstall = true; save(); render(); },
+  'apply-update': () => { flush().then(() => Diag.applyUpdate()); },
+  undo: () => { const f = undoFn; undoFn = null; $('#toast').hidden = true; if (f) { f(); haptic('light'); } },
+  'close-sheet': el => closeSheet(stack.find(s => s.el.contains(el))),
+  set: el => {
+    const { k, v } = el.dataset;
+    if (k === 'haptics') { S.settings.haptics = !S.settings.haptics; applySettings(); } else S.profile[k] = k === 'sessions' ? +v : v;
+    save(); haptic('light'); const y = window.scrollY; render(); window.scrollTo(0, y);
+    const same = $$(`[data-a="set"][data-k="${k}"]`).find(b => b.dataset.v === v); if (same) same.focus({ preventScroll: true });
+  },
+  export: exportData,
+  import: () => $('#imp').click(),
+  diag: () => openSheet(`<ul class="log">${Diag.list().map(x => `<li><b>${esc(x.w)}</b> ${esc(x.m)}${x.n ? ` (${x.n} fois)` : ''}</li>`).join('')}</ul>`, { title: 'Journal des erreurs' }),
+  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, ton profil et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); save(true); applySettings(); render(); toast('Tout est effacé', () => { S = old; save(true); applySettings(); render(); }); }, true),
+};
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('.tab'); if (t) { setTab(t.dataset.tab); return; }
+  const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const top = stack[stack.length - 1], a = el.dataset.a;
+  if (top && top.el.contains(el) && top.onAction && top.onAction(a, el)) return;
+  if (actions[a]) actions[a](el);
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stack.length) closeSheet(); });
+document.addEventListener('input', ev => { if (ev.target.dataset.f === 'pf') setNumber(ev.target); });
+document.addEventListener('change', ev => { if (ev.target.id === 'imp' && ev.target.files[0]) { importFile(ev.target.files[0]); ev.target.value = ''; } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { flush(); return; }
+  // l'app reste ouverte la nuit : au matin, elle passe au nouveau jour
+  if (seenToday !== today()) { if (day === seenToday) day = today(); seenToday = today(); if (!stack.length) render(); }
+  syncFromStore();
+});
+
+(async () => {
+  let d = null;
+  try { d = await Store.load(); } catch (e) { Diag.add('lecture des données', e); }
+  S = Store.sanitize(d, defaults); applySettings();
+  bindSearch($('#view'), shelf);
+  render(true); document.body.classList.add('ready');
+  Diag.onUpdate = () => { if (tab === 'journal' && !stack.length) render(); };
+  Diag.watch();
+})();

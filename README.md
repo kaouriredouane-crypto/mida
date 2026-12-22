@@ -1,0 +1,25 @@
+# Mida
+
+Journal alimentaire pour iPhone, pensé pour la cuisine marocaine et méditerranéenne. Gratuit, hors ligne, données uniquement sur le téléphone.
+
+## Ce que fait l'app
+- **Objectif** : calories, protéines, lipides et glucides selon le profil et le but, avec plus de glucides les jours de séance.
+- **Journal** : quatre repas par jour, portions maison (bol, louche, quart de pain, assiette), reprise du repas de la veille, ajout rapide.
+- **Plats maison** : 35 plats marocains calculés à partir de leurs ingrédients, recette visible dans la fiche.
+- **Aliments** : plus de 3 200 aliments de la table Ciqual.
+- **Sauvegarde** : export et import par fichier.
+
+Les valeurs des plats maison sont des estimations. Mida ne remplace pas un avis médical.
+
+## Installer
+Ouvrir l'adresse de l'app dans Safari, toucher Partager, puis « Sur l'écran d'accueil ».
+
+## Technique
+Pages statiques sans étape de construction : `foods.js` (table), `dishes.js` (recettes), `calc.js` (objectif), `catalog.js` (recherche et portions), `store.js` (stockage et contrôle), `app/` (un fichier par écran), `sw.js` (hors ligne et mises à jour).
+
+- `npm run release` après toute modification d'un fichier de l'app, `npm test` pour les tests.
+- `python3 -I tools/foods.py <dossier XML>` refait `foods.js`.
+- L'adresse GitHub Pages est partagée avec d'autres apps : caches, base et clés de Mida commencent par `mida`.
+
+## Source des aliments
+Table de composition nutritionnelle des aliments Ciqual 2025 © Anses, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr), [données](https://zenodo.org/records/17550133). Adaptations : sélection de cinq valeurs, noms simplifiés pour les aliments courants, « traces » comptées pour zéro.
