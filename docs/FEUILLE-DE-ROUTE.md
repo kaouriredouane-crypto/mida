@@ -23,3 +23,6 @@ Validée le 22 décembre 2026. Statut : **les cinq lots sont faits**.
 - Ramadan : dates tirées du calendrier Umm al-Qura du téléphone, à corriger d'un jour selon l'annonce officielle. Même objectif du jour, réparti environ 28 % au shour, 37 % au ftour, 35 % au dîner (choix de l'app).
 - Codes-barres : EAN-13, UPC-A et EAN-8. Un code n'est accepté que si deux lignes de l'image concordent et si sa clé est juste.
 - Compléments (1.4.1) : absents de Ciqual. Wheys en valeurs types, d'après les étiquettes d'Open Food Facts (8 isolates, 47 classiques, et 5 isolates KRC Nutrition pour l'entrée de cette marque). Créatine comptée à 0 kcal, comme sur les étiquettes.
+- Whey aux menus (1.5.0) : une dose au goûter des jours de séance, ou au ftour à la place du fromage blanc. Réglable. Le pot scanné remplace les valeurs moyennes.
+- Menus sans sucre par défaut (1.5.0) : ni sucre, ni miel, ni pâtisserie, ni fruit sec, thé non sucré. Les fruits frais restent. Réglable.
+- Couscous (1.5.0) : jamais par défaut ; au choix le vendredi ou parfois.

@@ -51,6 +51,36 @@ test('courses : quantités crues, par personne, rayons', () => {
   assert.deepEqual([...new Set(l.flatMap(a => a.list).map(x => x.id))].length, l.flatMap(a => a.list).length);
 });
 
+test('whey : une dose au goûter des jours de séance, objectif tenu, pour une seule personne aux courses', () => {
+  const whey = { ref: 's-whey-krc', u: 'dose', g: 30 }, has = d => all({ meals: { matin: { items: [] }, midi: { items: [] }, ...d.meals } }).filter(x => x.ref === whey.ref).length, small = { sex: 'f', birth: 1960, height: 155, weight: 50, activity: 'sit', sessions: 3, goal: 'cut' };
+  for (let k = 1; k <= 12; k++) {
+    const o = opts({ whey, ...(k % 4 ? {} : { profile: small }), ...(k % 3 ? {} : { fast: () => true }) }), w = P.week(o, rand(k));
+    w.forEach((d, i) => {
+      const T = o.target(i), v = P.total(P.MEALS.flatMap(m => d.meals[m] ? d.meals[m].items : []), o); assert.equal(has(d), d.train ? 1 : 0, `${k}/${i}`); assert.notEqual(P.title('gouter', d.meals.gouter.t), 'Repas');
+      assert.ok(Math.abs(v.kcal / T.kcal - 1) < (k % 4 ? .08 : .2), `${k}/${i} ${v.kcal} ${T.kcal}`); assert.ok(v.p > T.p * .82, `${k}/${i} prot ${v.p} ${T.p}`);
+    });
+    if (k % 3) assert.equal(new Set(w.filter(d => d.train).map(d => d.meals.gouter.t)).size, 3, 'goûters variés');
+    const alt = P.options(w[0], 'gouter', o.target(0), o, rand(k)); assert.ok(alt.some(x => x.items.some(z => z.ref === whey.ref)));
+    const row = P.shop(w.flatMap(d => Object.values(d.meals).flatMap(e => e.items)), 4, o).flatMap(a => a.list.map(x => [a.aisle, x])).find(([, x]) => x.id === whey.ref); assert.deepEqual([row[0], row[1].g], ['À vérifier au placard', 90]);
+  }
+  assert.ok(P.week(opts(), rand(1)).every(d => !has(d)));
+});
+
+test('sans sucre : aucun sucre, miel, pâtisserie ni fruit sec, toute l\'année et pendant le Ramadan', () => {
+  const words = /sucre(?!s? ajout)|miel|datte|raisin|pruneau|abricot|amlou|chebakia|sirop|confiture|chocolat/i, bad = items => items.filter(x => P.sugary(x.ref) || words.test(Cat.get(x.ref).name.replace('sans sucre', '')) || (Cat.get(x.ref).parts || []).some(p => words.test(Cat.get(p[0]).name.replace('sans sucre', '')))).map(x => x.ref);
+  assert.ok(P.sugary('d-the-menthe') && P.sugary('31008') && P.sugary('d-tajine-abricots') && !P.sugary('d-harira') && !P.sugary('13005'));
+  assert.ok(Cat.search('couscous').filter(x => /^d-couscous/.test(x.id)).length >= 3, 'le couscous reste à noter dans les aliments');
+  for (let k = 1; k <= 16; k++) {
+    const o = opts({ dry: true, nocous: true, friday: false, cooks: 2 + k % 6, whey: k % 2 ? { ref: 's-whey-krc', u: 'dose', g: 30 } : null, fast: () => k % 4 === 0 }), w = P.week(o, rand(k));
+    w.forEach((d, i) => {
+      const T = o.target(i), it = Object.values(d.meals).flatMap(e => e.items), v = P.total(it, o); assert.equal(bad(it).join(), '', `${k}/${i}`); assert.ok(!it.some(x => /couscous/i.test(Cat.get(x.ref).name)), 'couscous');
+      assert.ok(Math.abs(v.kcal / T.kcal - 1) < .08, `${k}/${i} ${v.kcal} ${T.kcal}`); assert.ok(v.p > T.p * .82, `${k}/${i} prot ${v.p}`);
+      for (const [m, e] of Object.entries(d.meals)) { assert.notEqual(P.title(m, e.t), 'Repas'); assert.doesNotMatch(P.title(m, e.t), words); }
+    });
+    for (const m of Object.keys(w[0].meals)) { const l = P.options(w[0], m, o.target(0), o, rand(k)); assert.ok(l.length >= 3); assert.equal(l.flatMap(x => bad(x.items)).length, 0); }
+  }
+});
+
 let srv, browser;
 before(async () => { srv = await serve(); browser = await launch(); });
 after(async () => { await browser.close(); srv.close(); });
@@ -72,7 +102,7 @@ test('écran : créer, noter, annuler, retrouver au journal et après rechargeme
 });
 
 test('écran : changer un plat cuisiné change son reste ; écarter ; refaire garde les repas notés', async () => {
-  const o = await open(browser, srv.url, { state: { profile } }), { page } = o;
+  const o = await open(browser, srv.url, { state: { profile, plan: { couscous: 'ven' } } }), { page } = o;
   await page.click('.tab[data-tab="menus"]'); await page.click('[data-a="mn-week"][data-v="1"]'); await page.click('[data-a="mn-make"]');
   const cook = () => page.evaluate(() => { const w = S.plan.weeks[menuMon()]; return [w.days[4].meals.midi.t, w.days[5].meals.midi.t, w.days[5].meals.midi.left]; });
   await page.click('[data-a="mn-day"][data-i="4"]'); const a = await cook(); assert.equal(a[0], a[1]);
@@ -97,4 +127,21 @@ test('écran : sans profil, et menus piégés', async () => {
   await page.click('.tab[data-tab="menus"]'); assert.deepEqual(await page.evaluate(() => [S.plan.people, S.plan.cooks, S.plan.train, S.plan.no, Object.keys(S.plan.weeks).length]), [8, 4, [1], [], 1]);
   assert.equal(await page.locator('#view img').count(), 0); await page.click('.pl >> nth=0'); assert.equal(await page.locator('.sheet img').count(), 0); await page.click(L + '.x'); await pause(page);
   await page.click('.pl[data-m="soir"]'); await page.click(L + '[data-a="use"] >> nth=0'); await pause(page); await page.click('[data-a="mn-shop"]'); assert.equal(await page.evaluate(() => window.__x), undefined); await done(o);
+});
+
+test('écran : whey au goûter, valeurs du pot scanné, réglage pour la retirer', async () => {
+  const pack = { id: 'b-3012003251669', name: 'Iso Whey, KRC Nutrition', kcal: 361, p: 85.7, g: 1.4, l: 1.4, f: null, srv: 30 }, plan = { train: [0, 1, 2, 3, 4, 5, 6] };
+  const o = await open(browser, srv.url, { state: { profile, plan } }), p = o.page, snack = () => p.evaluate(() => S.plan.weeks[monday(today())].days[todayIdx()].meals.gouter.items.map(x => x.ref));
+  await p.click('.tab[data-tab="menus"]'); await p.click('[data-a="mn-make"]'); assert.ok((await snack()).includes('s-whey-krc')); assert.match(await p.textContent('.plan >> nth=2'), /1 dose de whey/);
+  await p.click('.plan >> nth=2 >> [data-a="mn-log"]'); assert.ok(await p.evaluate(() => S.days[today()].items.some(x => x.ref === 's-whey-krc' && Math.round(x.p) === 25)));
+  await p.evaluate(() => { delete S.days[today()]; delete S.plan.weeks[monday(today())]; }); await p.evaluate(x => saveProduct(Store.product(x)), pack); await p.evaluate(() => makeWeek()); assert.ok((await snack()).includes(pack.id)); assert.match(await p.textContent('.plan >> nth=2'), /1 portion de whey/);
+  await p.evaluate(() => menuSettings()); await p.click('[data-k="whey"][data-v="0"]'); assert.deepEqual(await small(p), []); await p.click('.sheet [data-a="again"]'); assert.ok(!(await snack()).includes(pack.id));
+  await p.evaluate(() => flush()); await p.reload(); await p.waitForSelector('body.ready'); assert.equal(await p.evaluate(() => S.plan.whey), false); await done(o);
+});
+
+test('écran : ancienne semaine sucrée signalée puis refaite ; sucre permis au choix', async () => {
+  const o = await open(browser, srv.url, { state: { profile, plan: { sugar: true } } }), p = o.page, sweet = () => p.evaluate(() => S.plan.weeks[menuMon()].days.filter(Boolean).some(d => Object.values(d.meals).some(e => e.items.some(z => Plan.sugary(z.ref)))));
+  await p.click('.tab[data-tab="menus"]'); await p.evaluate(() => { menuWeek = 1; makeWeek(); }); assert.ok(await sweet());
+  await p.evaluate(() => { S.plan.sugar = false; render(); }); await p.click('.note [data-a="mn-make"]'); assert.ok(!(await sweet())); assert.equal(await p.locator('.note [data-a="mn-make"]').count(), 0);
+  await p.evaluate(() => menuSettings()); await p.click('[data-k="couscous"][data-v="ven"]'); assert.equal(await p.evaluate(() => S.plan.couscous), 'ven'); assert.equal(await p.getAttribute('[data-k="sugar"][data-v="0"]', 'aria-pressed'), 'true'); await done(o);
 });
