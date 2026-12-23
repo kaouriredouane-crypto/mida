@@ -14,7 +14,7 @@ const DAYS_L = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Di
 /** 1.25 → « 1 ¼ » */
 const frac = n => { const w = Math.floor(n + .001), r = { 25: '¼', 50: '½', 75: '¾' }[Math.round((n - w) * 100)]; return r ? `${w || ''}${w ? ' ' : ''}${r}` : f1(n); };
 const plural = (s, n) => n < 2 ? s : s.replace(/^(.*?)(?= (?:à|de|d'|en|sans|au|aux)[ ]?|$)/, a => a.split(' ').map(w => /[sxz]$|^ou$/.test(w) ? w : w + 's').join(' '));
-const shortName = x => x.name.toLowerCase().replace(/ nature.*$| \(.*\)$| (cru|crue|en boîte)$/g, '').replace(/^khobz blanc$/, 'khobz').replace(/^datte sèche$/, 'datte');
+const shortName = x => isWhey(x) ? 'whey' : x.name.toLowerCase().replace(/ nature.*$| \(.*\)$| (cru|crue|en boîte)$/g, '').replace(/^khobz blanc$/, 'khobz').replace(/^datte sèche$/, 'datte');
 /** « 2 œufs durs », « 1 cuillère à soupe d'huile d'olive ». Le plat principal, déjà en titre, donne seulement sa quantité. */
 function phrase(i, title) {
   const x = Cat.get(i.ref), n = frac(i.c), name = shortName(x), of = /^([aeéèiouyœ]|huile)/.test(name) ? 'd\'' : 'de ';
@@ -25,10 +25,13 @@ function phrase(i, title) {
   return `${n} ${plural(i.u, i.c)} ${of}${name}`;
 }
 
+/** Whey des menus : le pot scanné s'il y en a un, sinon les valeurs moyennes KRC Nutrition. */
+const isWhey = x => !!x && (/^s-whey/.test(x.id) || (!!x.pack && x.p >= 60 && /\b(whey|isolate?|proteine?s?)\b/.test(x.key)));
+function myWhey() { const x = Cat.packs.find(isWhey), sv = x && x.srv >= 15 && x.srv <= 60; return x ? { ref: x.id, u: sv ? 'portion' : 'dose', g: sv ? x.srv : 30 } : { ref: 's-whey-krc', u: 'dose', g: 30 }; }
 /** Réglages passés au calcul des menus. */
 function planOpts(mon) {
   const prev = S.plan.weeks[dshift(mon, -7)], recent = prev ? prev.days.filter(Boolean).flatMap(d => Object.values(d.meals)).filter(m => m.cook).map(m => m.t) : [];
-  return Object.assign(habits(), { bread: S.settings.bread, khobz: S.settings.khobz, cooks: S.plan.cooks, friday: S.plan.friday, train: trainDays(), no: S.plan.no, favs: S.favs, recent, from: mon === monday(today()) ? todayIdx() : 0, target: i => target(trainDays().includes(i), dshift(mon, i)), fast: i => fasts(dshift(mon, i)) });
+  return Object.assign(habits(), { bread: S.settings.bread, khobz: S.settings.khobz, cooks: S.plan.cooks, friday: S.plan.couscous === 'ven', nocous: S.plan.couscous === 'non', dry: !S.plan.sugar, whey: S.plan.whey ? myWhey() : null, train: trainDays(), no: S.plan.no, favs: S.favs, recent, from: mon === monday(today()) ? todayIdx() : 0, target: i => target(trainDays().includes(i), dshift(mon, i)), fast: i => fasts(dshift(mon, i)) });
 }
 const planTarget = (k, d) => target(d.train, k);
 const planItems = m => (m ? m.items : []).filter(i => Cat.get(i.ref));
@@ -61,14 +64,15 @@ function viewMenus() {
   const weeks = `<div class="seg wks" role="group" aria-label="Semaine">${[[0, 'Cette semaine'], [1, 'Semaine prochaine']].map(([v, l]) => `<button class="${v === menuWeek ? 'on' : ''}" data-a="mn-week" data-v="${v}" aria-pressed="${v === menuWeek}">${l}</button>`).join('')}</div>`;
   const gear = `<button class="gear" data-a="mn-set" aria-label="Réglages des menus">${ICON.gear}</button>`;
   if (!w) return `${head(gear)}${weeks}<section class="card goal start"><h2>${menuWeek ? 'Prépare la semaine prochaine' : 'Tes repas, prêts d\'avance'}</h2>
-      <p>Mida compose tes repas ${menuWeek || !todayIdx() ? 'du lundi au dimanche' : `jusqu'à dimanche`}, à ton objectif, avec ${S.plan.cooks} plats à cuisiner${S.plan.friday ? ' et le couscous du vendredi' : ''}. Tu peux changer chaque repas.</p>
+      <p>Mida compose tes repas ${menuWeek || !todayIdx() ? 'du lundi au dimanche' : `jusqu'à dimanche`}, à ton objectif, avec ${S.plan.cooks} plats à cuisiner${S.plan.couscous === 'ven' ? ' et le couscous du vendredi' : ''}. Tu peux changer chaque repas.</p>
       <button class="btn wide" data-a="mn-make">Créer mes menus</button><button class="btn wide soft" data-a="mn-set">Régler avant</button></section>`;
   const strip = `<div class="week card">${DAYS_L.map((n, j) => { const x = w.days[j], date = dshift(mon, j), ms = x ? Object.values(x.meals) : [], done = ms.length ? ms.filter(e => e.done).length / ms.length * 100 : 0;
     return `<button class="wd ${j === i ? 'on' : ''} ${date === today() ? 'now' : ''}" data-a="mn-day" data-i="${j}" ${x ? '' : 'disabled'} aria-label="${n}${x && x.train ? ', jour de séance' : ''}" ${j === i ? 'aria-current="date"' : ''}><span>${n[0]}</span><i><em style="height:${done}%"></em></i><b class="num">${dparse(date).getDate()}</b><u class="${x && x.train ? 'tr' : ''}"></u></button>`; }).join('')}</div>`;
   if (!d) return `${head(gear)}${weeks}${strip}<div class="none"><b>Pas de menu ce jour-là</b></div>`;
   const tot = planSum(Plan.MEALS.flatMap(m => planItems(d.meals[m]))), T = planTarget(k, d), left = shopList().reduce((a, x) => a + x.list.filter(z => !z.got && x.aisle !== 'À vérifier au placard').length, 0);
+  const fromNow = w.days.filter((x, j) => x && dshift(mon, j) >= today()), off = fromNow.some(x => Object.values(x.meals).some(e => !e.done && e.items.some(z => (!S.plan.sugar && Plan.sugary(z.ref)) || (S.plan.couscous === 'non' && Plan.isCous(z.ref)))));
   const stale = w.days.some((x, j) => x && dshift(mon, j) >= today() && !!x.fast !== fasts(dshift(mon, j)));
-  return `${head(gear)}${weeks}${strip}${stale ? '<div class="card note"><p><b>Tes jours de jeûne ont changé.</b> Refais la semaine pour adapter les repas.</p><button class="btn sm" data-a="mn-make">Refaire</button></div>' : ''}
+  return `${head(gear)}${weeks}${strip}${off && !stale ? '<div class="card note"><p><b>Ces menus ne suivent plus tes réglages.</b> Refais la semaine pour enlever ce que tu ne manges pas.</p><button class="btn sm" data-a="mn-make">Refaire</button></div>' : ''}${stale ? '<div class="card note"><p><b>Tes jours de jeûne ont changé.</b> Refais la semaine pour adapter les repas.</p><button class="btn sm" data-a="mn-make">Refaire</button></div>' : ''}
     <button class="card shopb" data-a="mn-shop">${ICON.cart}<span><b>Liste de courses</b><em>${left ? `${left} article${left > 1 ? 's' : ''} à prendre` : 'Tout est pris'}${S.plan.people > 1 ? ` · ${S.plan.people} personnes` : ''}</em></span>${ICON.chev}</button>
     <section class="card day pday"><div class="pd"><h2>${k === today() ? 'Aujourd\'hui' : `${DAYS_L[i]} ${dparse(k).getDate()}`}</h2><span class="num">${f0(tot.kcal)}${T ? ` / ${f0(T.kcal)}` : ''} kcal</span></div>${d.train ? `<p class="tline">${ICON.dumb}Jour de séance : plus de glucides</p>` : ''}${macroBars(tot, T)}</section>
     ${Plan.MEALS.map(m => menuCard(k, d, m)).join('')}
@@ -117,14 +121,16 @@ function menuSettings() {
     const p = S.plan, tr = trainDays();
     $('.set', s.el).innerHTML = `${row('people', 'Pour combien de personnes', [1, 2, 3, 4, 5, 6].map(n => [n, n]), p.people, 'Change seulement les courses et les quantités à cuisiner. Les portions affichées sont les tiennes.')}
       ${row('cooks', 'Plats à cuisiner par semaine', [2, 3, 4, 5, 6, 7].map(n => [n, n]), p.cooks, 'Un plat couvre souvent deux repas. Les autres repas sont rapides.')}
-      ${row('friday', 'Couscous le vendredi', [[1, 'Oui'], [0, 'Non']], +p.friday)}
+      ${row('couscous', 'Couscous', [['non', 'Jamais'], ['ven', 'Le vendredi'], ['oui', 'Parfois']], p.couscous)}
+      ${row('sugar', 'Sucre dans les menus', [[0, 'Aucun'], [1, 'Permis']], +p.sugar, 'Aucun : ni sucre, ni miel, ni pâtisserie, ni dattes ou autres fruits secs, et le thé sans sucre. Les fruits frais restent.')}
+      ${row('whey', 'Whey les jours de séance', [[1, 'Oui'], [0, 'Non']], +p.whey, `Une dose au goûter, ou au ftour pendant le Ramadan. ${Cat.packs.some(isWhey) ? 'Valeurs de ton pot scanné.' : 'Scanne ton pot pour utiliser ses valeurs exactes.'}`)}
       <h3>Tes jours de séance</h3><div class="seg" role="group" aria-label="Jours de séance">${DAYS_L.map((n, i) => `<button class="${tr.includes(i) ? 'on' : ''}" data-a="opt" data-k="train" data-v="${i}" aria-label="${n}" aria-pressed="${tr.includes(i)}">${n[0]}</button>`).join('')}</div><p class="src">Le nombre de séances de ton profil suit ces jours.</p>
       ${p.no.length ? `<h3>Plats écartés</h3><div class="card list">${p.no.map(id => `<button class="row" data-a="allow" data-id="${esc(id)}"><span><b>${esc((Cat.get(id) || { name: id }).name)}</b></span><em>Proposer à nouveau</em></button>`).join('')}</div>` : ''}`;
   };
   s.onAction = (a, el) => {
     if (a === 'opt') {
       const { k, v } = el.dataset;
-      if (k === 'train') { const t = trainDays(); S.plan.train = t.includes(+v) ? t.filter(x => x !== +v) : [...t, +v].sort(); S.profile.sessions = S.plan.train.length; } else S.plan[k] = k === 'friday' ? v === '1' : +v;
+      if (k === 'train') { const t = trainDays(); S.plan.train = t.includes(+v) ? t.filter(x => x !== +v) : [...t, +v].sort(); S.profile.sessions = S.plan.train.length; } else S.plan[k] = k === 'couscous' ? v : k === 'whey' || k === 'sugar' ? v === '1' : +v;
       save(); haptic('light'); draw(); const b = $(`[data-k="${k}"][data-v="${v}"]`, s.el); if (b) b.focus({ preventScroll: true }); return true;
     }
     if (a === 'allow') { S.plan.no = S.plan.no.filter(x => x !== el.dataset.id); save(); draw(); return true; }

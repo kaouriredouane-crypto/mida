@@ -22,29 +22,53 @@ window.MidaPlanner = (function () {
   const SIDE = (r, not) => { const l = SIDES.filter(x => x !== not), ref = l[Math.floor(r() * l.length)], p = Cat.get(ref).portions[0]; return unit(ref, p[0], p[1], 1, .5, 1.5, .5); };
   const DISH = (id, n, hi, st = .25, lo = .75) => { const p = Cat.get(id).portions[0]; return unit(id, p[0], p[1], n || 1, n ? Math.max(1, n - 1) : lo, hi || 1.5, st); };
 
+  /* Menus sans sucre (o.dry) : ni sucre, ni miel, ni pâtisserie, ni fruit sec. Un repas « sweet » n'est proposé qu'avec sucre, un repas « dry » que sans. */
+  const SWEET = new Set(['31016', '31008', '13011', '13042', '13046', '13001']);
+  const sugary = id => { const x = Cat.get(id); return SWEET.has(id) || !!(x && x.dish && x.parts.some(p => SWEET.has(p[0]))); };
+  const isCous = id => /^d-couscous/.test(id);
+  const keys = (P, o) => Object.keys(P).filter(k => o.dry ? !P[k].sweet : !P[k].dry);
+  const cook = (P, k, r, o) => P[k].make(r, o).map(b => o.dry && b.ref === 'd-the-menthe' ? unit('18155', 'verre', 120, 1, 1, 1, 1) : b);
+
   const BREAKFAST = {
+    msemen: { dry: true, name: 'Msemen, œufs et fromage blanc', make: () => [unit('d-msemen', 'msemen', 85, 1, 1, 2, .5), EGG(2), FB(1), TEA()] },
+    amande: { dry: true, name: 'Khobz, amandes et fromage blanc', make: (r, o) => [BREAD(o, 1, .5, 2), NUTS('15000', 1), FB(2), EGG(1, 3), TEA()] },
     khobz: { name: 'Khobz, œufs et huile d\'olive', make: (r, o) => [BREAD(o, 1.5, .5, 2.5), EGG(2), OIL(.5), FB(1), TEA()] },
     avoine: { name: 'Avoine, œufs et banane', make: () => [OATS(5), EGG(2, 3, '22010'), FB(2), unit('13005', 'banane', 120, 1, 1, 1, 1), NUTS('15000')] },
     feta: { name: 'Khobz, feta et œufs', make: (r, o) => [BREAD(o, 1.5, .5, 2.5), unit('28964', 'tranche', 40, 1, 1, 3, 1), unit('12066', 'part', 30, 1, 1, 2, .5), EGG(2, 3, '22010'), unit('20385', 'tomate', 120, 1, 1, 1, 1), TEA()] },
-    baghrir: { name: 'Baghrir au miel et œufs', make: () => [unit('d-baghrir', 'baghrir', 55, 3, 2, 5, 1), unit('31008', 'cuillère à soupe', 20, .5, .5, 1, .5), EGG(2), FB(1), TEA()] },
-    amlou: { name: 'Khobz, amlou et fromage blanc', make: (r, o) => [BREAD(o, 1, .5, 2), unit('d-amlou', 'cuillère à soupe', 18, 1, .5, 1.5, .5), FB(2), EGG(1, 3), TEA()] },
+    baghrir: { sweet: true, name: 'Baghrir au miel et œufs', make: () => [unit('d-baghrir', 'baghrir', 55, 3, 2, 5, 1), unit('31008', 'cuillère à soupe', 20, .5, .5, 1, .5), EGG(2), FB(1), TEA()] },
+    amlou: { sweet: true, name: 'Khobz, amlou et fromage blanc', make: (r, o) => [BREAD(o, 1, .5, 2), unit('d-amlou', 'cuillère à soupe', 18, 1, .5, 1.5, .5), FB(2), EGG(1, 3), TEA()] },
     hssoua: { name: 'Hssoua d\'orge, œufs et fruit', make: r => [DISH('d-hssoua', 0, 1.5, .5, 1), EGG(2, 4, '22010'), FB(1), FRUIT(r)] },
     dinde: { name: 'Omelette, dinde et khobz', make: (r, o) => [EGG(2, 4), unit('28964', 'tranche', 40, 2, 1, 3, 1), BREAD(o, 1, .5, 2), OIL(.5), FRUIT(r)] },
   };
   const SNACK = {
     blanc: { name: 'Fromage blanc et fruit', make: r => [FB(2), FRUIT(r)] },
-    amandes: { name: 'Amandes, dattes et fromage blanc', make: () => [NUTS('15000'), unit('13011', 'datte', 9, 3, 2, 4, 1), FB(1)] },
-    noix: { name: 'Fromage blanc, noix et miel', make: () => [FB(2), NUTS('15005'), unit('31008', 'cuillère à soupe', 20, .5, .5, 1, .5)] },
+    'amandes-seules': { dry: true, name: 'Amandes et fromage blanc', make: () => [NUTS('15000'), FB(2)] },
+    'noix-fruit': { dry: true, name: 'Fromage blanc, noix et fruit', make: r => [FB(1), NUTS('15005'), FRUIT(r)] },
+    amandes: { sweet: true, name: 'Amandes, dattes et fromage blanc', make: () => [NUTS('15000'), unit('13011', 'datte', 9, 3, 2, 4, 1), FB(1)] },
+    noix: { sweet: true, name: 'Fromage blanc, noix et miel', make: () => [FB(2), NUTS('15005'), unit('31008', 'cuillère à soupe', 20, .5, .5, 1, .5)] },
     yaourt: { name: 'Yaourt, avoine et fruit', make: r => [YOG(1), OATS(3), FB(1), FRUIT(r)] },
     dinde: { name: 'Pain, dinde et fruit', make: (r, o) => [BREAD(o, 1, .5, 2), unit('28964', 'tranche', 40, 2, 2, 4, 1), FRUIT(r)] },
     oeufs: { name: 'Œufs durs et fruit', make: r => [EGG(2, 3, '22010'), FRUIT(r), FB(1)] },
     thon: { name: 'Pain et thon', make: (r, o) => [BREAD(o, 1, .5, 2), unit('26039', 'petite boîte', 90, 1, 1, 1, 1), FRUIT(r)] },
   };
 
+  // goûters des jours de séance, si l'utilisateur prend de la whey. o.whey : { ref, u, g }, une dose fixe
+  const WHEY = o => ({ ...unit(o.whey.ref, o.whey.u, o.whey.g, 1, 1, 1, 1), must: true });
+  const SPORT = {
+    'w-banane': { name: 'Whey et banane', make: (r, o) => [WHEY(o), unit('13005', 'banane', 120, 1, 1, 2, 1), NUTS('15000', 0)] },
+    'w-avoine': { name: 'Whey, avoine et fruit', make: (r, o) => [WHEY(o), OATS(3), FRUIT(r)] },
+    'w-amandes': { dry: true, name: 'Whey et amandes', make: (r, o) => [WHEY(o), NUTS('15000'), FB(1, 0, 2)] },
+    'w-khobz': { dry: true, name: 'Whey, khobz et œuf', make: (r, o) => [WHEY(o), BREAD(o, 1, .5, 2), EGG(1, 2, '22010')] },
+    'w-dattes': { sweet: true, name: 'Whey, dattes et amandes', make: (r, o) => [WHEY(o), DATES(), NUTS('15000')] },
+    'w-pain': { sweet: true, name: 'Whey, khobz et miel', make: (r, o) => [WHEY(o), BREAD(o, 1, .5, 2), unit('31008', 'cuillère à soupe', 20, .5, .5, 1, .5)] },
+  };
+  /** Ftour d'un jour de séance : la whey remplace le fromage blanc. */
+  const ftour = (k, r, o, train) => { const l = cook(FTOUR, k, r, o); return train && o.whey ? [...l.filter(b => b.ref !== '19644'), WHEY(o)] : l; };
+
   /* ---------- Jours de jeûne : le shour remplace le petit-déjeuner, le ftour le goûter, sans déjeuner ---------- */
   const DATES = (c = 3) => unit('13011', 'datte', 9, c, 1, 4, 1), HARIRA = () => DISH('d-harira', 0, 2, .5, 1), TURKEY = c => unit('28964', 'tranche', 40, c, 1, 4, 1);
   // ni feta ni thé au shour : le sel donne soif et le thé gêne le sommeil
-  const SHOUR = Object.fromEntries(['khobz', 'avoine', 'amlou', 'hssoua', 'dinde'].map(k => [k, { name: BREAKFAST[k].name, make: (r, o) => [...BREAKFAST[k].make(r, o).filter(b => b.ref !== 'd-the-menthe'), ...(k === 'dinde' ? [FB(1)] : [])] }]));
+  const SHOUR = Object.fromEntries(['khobz', 'avoine', 'amlou', 'amande', 'hssoua', 'dinde'].map(k => [k, { ...BREAKFAST[k], make: (r, o) => [...BREAKFAST[k].make(r, o).filter(b => b.ref !== 'd-the-menthe'), ...(k === 'dinde' ? [FB(1)] : [])] }]));
   const FTOUR = {
     'f-harira': { name: 'Harira, dattes et œufs', make: (r, o) => [HARIRA(), DATES(), EGG(2, 4, '22010'), BREAD(o, 1, 0, 2), FB(1, 0, 2)] },
     'f-msemen': { name: 'Harira, dattes et msemen', make: () => [HARIRA(), DATES(2), unit('d-msemen', 'msemen', 85, 1, 1, 2, .5), EGG(2, 4, '22010'), FB(1, 0, 2)] },
@@ -54,6 +78,8 @@ window.MidaPlanner = (function () {
     'f-hssoua': { name: 'Hssoua d\'orge, dattes et œufs', make: (r, o) => [DISH('d-hssoua', 0, 1.5, .5, 1), DATES(), EGG(2, 4, '22010'), BREAD(o, .5, 0, 2), FB(1, 0, 2)] },
     'f-chebakia': { name: 'Harira, dattes et chebakia', make: (r, o) => [HARIRA(), DATES(2), unit('d-chebakia', 'pièce', Cat.get('d-chebakia').portions[0][1], 1, 1, 1, 1), EGG(2, 4, '22010'), BREAD(o, .5, 0, 1.5), FB(1, 0, 2)] },
   };
+  // sans sucre : un fruit frais à la place des dattes
+  Object.keys(FTOUR).forEach(k => { const f = FTOUR[k]; f.sweet = true; if (k !== 'f-chebakia') FTOUR[k + '-0'] = { dry: true, name: f.name.replace(', dattes et', ' et'), make: (r, o) => [...f.make(r, o).filter(b => b.ref !== '13011' && !/fruit|pomme|banane/.test(b.u)), FRUIT(r)] }; });
   const FAST_SHARE = [.28, .37, .35];
 
   /* ---------- Plats principaux ---------- */
@@ -80,7 +106,7 @@ window.MidaPlanner = (function () {
   /** Ajuste les quantités des repas (`meals` : listes de briques) à l'objectif. Modifie les briques, renvoie l'écart. */
   function fit(meals, target, o, shares) {
     // petit objectif : les à-côtés deviennent facultatifs et le plat peut descendre à une demi-part
-    if (o.light) meals.forEach(m => m.forEach((b, i) => { b.lo = i ? 0 : b.st < 1 ? Math.min(b.lo, .5) : 1; }));
+    if (o.light) meals.forEach(m => m.forEach((b, i) => { if (!b.must) b.lo = i ? 0 : b.st < 1 ? Math.min(b.lo, .5) : 1; }));
     const L = []; meals.forEach((m, i) => m.forEach(b => { const v = C.scale(Cat.tune(Cat.get(b.ref), o), b.g); L.push({ b, i, c0: b.c, w: b.c || 1, v: [v.kcal, v.p || 0, v.l || 0] }); }));
     const cost = () => {
       const t = [0, 0, 0], k = meals.map(() => 0); let far = 0;
@@ -112,7 +138,7 @@ window.MidaPlanner = (function () {
   // repas numérotés de 0 (lundi midi) à 13 (dimanche soir) ; [cuisson, reste] : le reste se mange au repas suivant ou le lendemain
   const COOK_FRIDAY = [[8, 10], [1, 2], [5, 6], [11, 12], [3, 4], [13], [7]], COOK_FREE = [[1, 2], [5, 6], [9, 10], [11, 12], [3, 4], [7, 8], [13]], COOK_FAST = [[9, 11], [1, 3], [5, 7], [13]];
   const shuffle = (l, r) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const usable = (id, o) => !o.no.includes(id) && !!Cat.get(id);
+  const usable = (id, o) => !o.no.includes(id) && !!Cat.get(id) && !(o.dry && sugary(id)) && !(o.nocous && isCous(id));
   const cookedPool = o => [...Object.keys(COOKED).map(k => 'd-' + k), ...Cat.mine.filter(m => o.favs.includes(m.id) && m.kcal * m.portions[0][1] / 100 >= 250).map(m => m.id)].filter(x => usable(x, o));
   const quickPool = o => Object.keys(QUICK).map(k => 'd-' + k).filter(x => usable(x, o));
 
@@ -143,23 +169,23 @@ window.MidaPlanner = (function () {
     return { red: Math.round(red), fish, oily, pulse };
   }
   /**
-   * Crée une semaine. o : target(i) → objectif du jour i, train [jours], cooks, friday, bread, khobz, h, s, no, favs, recent, from (premier jour).
+   * Crée une semaine. o : target(i) → objectif du jour i, train [jours], cooks, friday, bread, khobz, h, s, no, favs, recent, whey, dry (sans sucre), nocous (sans couscous), from (premier jour).
    * Renvoie sept jours ; ceux d'avant `from` valent null.
    */
   function week(o, r = Math.random) {
     let best = null; o = { fast: () => false, ...o, light: o.target(o.from).kcal < 1700 };
     const head = x => Object.assign({ t: x.ref }, x.cook ? { cook: true } : {}, x.left != null ? { left: x.left } : {});
     for (let t = 0; t < 24; t++) {
-      const slots = draft(o, r), bf = shuffle(Object.keys(BREAKFAST), r), sn = shuffle(Object.keys(SNACK), r), sh = shuffle(Object.keys(SHOUR), r), ft = shuffle(Object.keys(FTOUR), r); let score = 0;
+      const slots = draft(o, r), bf = shuffle(keys(BREAKFAST, o), r), sn = shuffle(keys(SNACK, o), r), sp = shuffle(keys(SPORT, o), r), sh = shuffle(keys(SHOUR, o), r), ft = shuffle(keys(FTOUR, o), r); let score = 0;
       const days = [0, 1, 2, 3, 4, 5, 6].map(i => {
         if (i < o.from) return null;
-        const T = o.target(i), b = i === 6 ? 'baghrir' : bf.filter(x => x !== 'baghrir')[i % (bf.length - 1)], s = sn[i % sn.length], a = slots[i * 2], z = slots[i * 2 + 1];
+        const T = o.target(i), sunday = o.dry ? 'msemen' : 'baghrir', b = i === 6 ? sunday : bf.filter(x => x !== sunday)[i % (bf.length - 1)], sport = !!o.whey && o.train.includes(i), s = sport ? sp[o.train.indexOf(i) % sp.length] : sn[i % sn.length], a = slots[i * 2], z = slots[i * 2 + 1];
         if (o.fast(i)) {
-          const u = sh[i % sh.length], v = ft[i % ft.length], l = [SHOUR[u].make(r, o), FTOUR[v].make(r, o), main(z.ref, z.cook || z.left != null, r, o)];
+          const u = sh[i % sh.length], v = ft[i % ft.length], l = [cook(SHOUR, u, r, o), ftour(v, r, o, o.train.includes(i)), main(z.ref, z.cook || z.left != null, r, o)];
           score += fit(l, T, o, FAST_SHARE);
           return { train: o.train.includes(i), fast: true, meals: { matin: { t: u, items: save(l[0]) }, gouter: { t: v, items: save(l[1]) }, soir: { ...head(z), items: save(l[2]) } } };
         }
-        const lists = [BREAKFAST[b].make(r, o), main(a.ref, a.cook || a.left != null, r, o), SNACK[s].make(r, o), main(z.ref, z.cook || z.left != null, r, o)];
+        const lists = [cook(BREAKFAST, b, r, o), main(a.ref, a.cook || a.left != null, r, o), cook(sport ? SPORT : SNACK, s, r, o), main(z.ref, z.cook || z.left != null, r, o)];
         score += fit(lists, T, o, MEALS.map(m => SHARE[m]));
         return { train: o.train.includes(i), meals: { matin: { t: b, items: save(lists[0]) }, midi: { ...head(a), items: save(lists[1]) }, gouter: { t: s, items: save(lists[2]) }, soir: { ...head(z), items: save(lists[3]) } } };
       });
@@ -176,7 +202,7 @@ window.MidaPlanner = (function () {
     const want = { kcal: Math.max(150, T.kcal - others.kcal), p: Math.max(5, T.p - others.p), l: Math.max(5, T.l - others.l) };
     const make = (t, list, extra) => { const s = fit([list], want, o); const items = save(list); return { score: s, meal: { t, ...extra, items } }; };
     let l;
-    if (m === 'matin' || m === 'gouter') { const P = m === 'matin' ? day.fast ? SHOUR : BREAKFAST : day.fast ? FTOUR : SNACK; l = Object.keys(P).filter(k => k !== now.t).map(k => make(k, P[k].make(r, o), {})); }
+    if (m === 'matin' || m === 'gouter') { const P = m === 'matin' ? day.fast ? SHOUR : BREAKFAST : day.fast ? FTOUR : day.train && o.whey ? { ...SPORT, ...SNACK } : SNACK; l = keys(P, o).filter(k => k !== now.t).map(k => make(k, P === FTOUR ? ftour(k, r, o, day.train) : cook(P, k, r, o), {})); }
     else {
       const cook = !!now.cook, pool = cook ? cookedPool({ ...o, favs: Cat.mine.map(x => x.id) }) : quickPool(o);
       l = pool.filter(x => x !== now.t).map(x => make(x, main(x, cook, r, o), cook ? { cook: true } : {}));
@@ -190,7 +216,7 @@ window.MidaPlanner = (function () {
     fit([list], { kcal: Math.max(150, T.kcal - others.kcal), p: Math.max(5, T.p - others.p), l: Math.max(5, T.l - others.l) }, o);
     return { t: ref, left, items: save(list) };
   }
-  const title = (m, t) => { const P = m === 'matin' ? BREAKFAST : m === 'gouter' ? { ...SNACK, ...FTOUR } : {}; return Object.hasOwn(P, t) ? P[t].name : (Cat.get(t) || { name: 'Repas' }).name; };
+  const title = (m, t) => { const P = m === 'matin' ? BREAKFAST : m === 'gouter' ? { ...SNACK, ...SPORT, ...FTOUR } : {}; return Object.hasOwn(P, t) ? P[t].name : (Cat.get(t) || { name: 'Repas' }).name; };
 
   /* ---------- Courses ---------- */
   // aliment cuit → ce qu'on achète, et grammes à acheter pour un gramme cuit
@@ -201,7 +227,7 @@ window.MidaPlanner = (function () {
   const AISLES = ['Fruits et légumes', 'Viandes et poissons', 'Œufs et laitages', 'Épicerie', 'Pain et galettes', 'À vérifier au placard'];
   const DRY = set([20516, 20518, 20359, 20501, 13011, 13001, 13042, 13046, 15000, 15005, 13033, 13032, 26039, 32140]);
   function aisle(x) {
-    if (x.dish) return 4; if (PANTRY.has(x.id)) return 5; if (DRY.has(x.id)) return 3; if (['11000', '11014', '11094'].includes(x.id)) return 0;
+    if (x.dish) return 4; if (x.supp || x.pack || PANTRY.has(x.id)) return 5; if (DRY.has(x.id)) return 3; if (['11000', '11014', '11094'].includes(x.id)) return 0;
     if (x.id === '22000' || x.gr === 5 || x.id === '16400') return 2; if (x.id === '7001' || x.id === '7180') return 4;
     return x.gr === 2 ? 0 : x.gr === 4 ? 1 : 3;
   }
@@ -212,7 +238,7 @@ window.MidaPlanner = (function () {
       const x = Cat.get(id); if (!x || !(g > 0)) return;
       if (x.dish && !['pain', 'galette'].includes(x.kind)) x.parts.forEach(p => add(p[0], p[1] * g / x.weight)); else need.set(id, (need.get(id) || 0) + g);
     };
-    items.forEach(i => { const x = Cat.get(i.ref); if (!x) return; const t = Cat.tune(x, o); if (t.dish && !['pain', 'galette'].includes(t.kind)) t.parts.forEach(p => add(p[0], p[1] * i.q * people / t.weight)); else add(i.ref, i.q * people); });
+    items.forEach(i => { const x = Cat.get(i.ref); if (!x) return; const t = Cat.tune(x, o); if (t.dish && !['pain', 'galette'].includes(t.kind)) t.parts.forEach(p => add(p[0], p[1] * i.q * people / t.weight)); else add(i.ref, i.q * (x.supp || x.pack ? 1 : people)); }); // la whey n'est que pour soi
     const rows = [...need].map(([id, g]) => {
       const x = Cat.get(id), pc = x.dish ? (/^d-khobz/.test(id) ? ['pain', 'pains', o.khobz] : ['pièce', 'pièces', x.portions[0][1]]) : PIECES[id], n = pc ? Math.ceil(g / pc[2] - .05) || 1 : 0;
       const w = g < 100 ? Math.max(5, Math.ceil(g / 5) * 5) : Math.ceil(g / 50) * 50;
@@ -220,5 +246,5 @@ window.MidaPlanner = (function () {
     });
     return AISLES.map((name, a) => ({ aisle: name, list: rows.filter(x => x.a === a).sort((x, y) => x.name.localeCompare(y.name, 'fr')) })).filter(x => x.list.length);
   }
-  return { MEALS, week, options, adapt, balance, shop, total, title, family, mains: [...Object.keys(COOKED), ...Object.keys(QUICK)].map(k => 'd-' + k) };
+  return { MEALS, sugary, isCous, week, options, adapt, balance, shop, total, title, family, mains: [...Object.keys(COOKED), ...Object.keys(QUICK)].map(k => 'd-' + k) };
 })();

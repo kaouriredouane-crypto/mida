@@ -12,7 +12,7 @@ const defaults = () => ({
   v: 1, savedAt: 0, days: {},
   profile: { sex: null, birth: null, height: null, weight: null, activity: 'light', sessions: 3, goal: 'recomp' },
   favs: [], recipes: [], settings: { haptics: true, oil: 'normal', sugar: 'normal', bread: 'd-khobz', khobz: 240 },
-  plan: { people: 1, cooks: 4, friday: true, train: null, no: [], weeks: {} }, weights: {}, checks: [], fasts: [], products: [],
+  plan: { people: 1, cooks: 4, couscous: 'non', whey: true, sugar: false, train: null, no: [], weeks: {} }, weights: {}, checks: [], fasts: [], products: [],
   meta: { createdAt: Date.now(), lastExport: null, hideInstall: false, fonte: null, hideRam: null },
 });
 let S = defaults(), dirty = false, saveT = null;

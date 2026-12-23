@@ -78,7 +78,7 @@ window.MidaStore = (function () {
       if (days.some(Boolean)) weeks[k] = { days, got };
     });
     return {
-      people: Math.round(nb(x.people, 1, 8) || 1), cooks: Math.round(nb(x.cooks, 2, 7) || 4), friday: x.friday !== false,
+      people: Math.round(nb(x.people, 1, 8) || 1), cooks: Math.round(nb(x.cooks, 2, 7) || 4), couscous: oneOf(x.couscous, ['non', 'ven', 'oui'], 'non'), whey: x.whey !== false, sugar: x.sugar === true,
       train: Array.isArray(x.train) ? [...new Set(x.train.filter(n => Number.isInteger(n) && n >= 0 && n < 7))].sort() : null,
       no: [...new Set((Array.isArray(x.no) ? x.no : []).map(id).filter(Boolean))].slice(0, 200), weeks,
     };

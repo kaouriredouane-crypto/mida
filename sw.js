@@ -2,16 +2,16 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.4.1-05ce2792';
+const VERSION = 'mida-1.5.0-98be1a44';
 const FILES = {
-  'index.html': '0a0e94ec077cc7e0',
+  'index.html': 'b4230e842db8142e',
   'app.css': 'a8d2f79330f807dd',
   'app/actions.js': 'dfb6a4aa781b9085',
   'app/aliments.js': '5b511a12d9e4145a',
-  'app/base.js': 'a49378763277ea9f',
+  'app/base.js': 'c8c9ddb3961f3e7e',
   'app/feuilles.js': 'c001a2e4ddede554',
   'app/journal.js': '7544942810f0aba9',
-  'app/menus.js': 'd230f52abfd73de2',
+  'app/menus.js': '204c0d22b654e402',
   'app/profil.js': '345d7148163cfb18',
   'app/ramadan.js': '4eb498d23ae9bb74',
   'app/recettes.js': '36405ef17b715458',
@@ -27,8 +27,8 @@ const FILES = {
   'icons/apple-touch-icon.png': '596696e562c92c1f',
   'icons/icon-192.png': 'd45b9119b3045bea',
   'manifest.webmanifest': 'bef48ee3c9572ef3',
-  'planner.js': '36df8db0ac944a0e',
-  'store.js': '0fdf6344dd7f0d11',
+  'planner.js': '1157d5a8dfba357d',
+  'store.js': '362a52c0e52ddc0d',
   'track.js': '18d42415b92cf6cd',
 };
 // --- fin du bloc ---
