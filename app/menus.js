@@ -30,7 +30,7 @@ function planOpts(mon) {
   const prev = S.plan.weeks[dshift(mon, -7)], recent = prev ? prev.days.filter(Boolean).flatMap(d => Object.values(d.meals)).filter(m => m.cook).map(m => m.t) : [];
   return Object.assign(habits(), { bread: S.settings.bread, khobz: S.settings.khobz, cooks: S.plan.cooks, friday: S.plan.friday, train: trainDays(), no: S.plan.no, favs: S.favs, recent, from: mon === monday(today()) ? todayIdx() : 0, target: i => Calc.target(S.profile, trainDays().includes(i), dparse(dshift(mon, i))) });
 }
-const planTarget = (k, d) => Calc.target(S.profile, d.train, dparse(k));
+const planTarget = (k, d) => target(d.train, k);
 const planItems = m => (m ? m.items : []).filter(i => Cat.get(i.ref));
 const planSum = l => Plan.total(l, habits());
 
@@ -56,7 +56,7 @@ function balanceCard(w) {
 }
 function viewMenus() {
   const head = (r = '') => `<header class="head"><h1>Menus</h1>${r}</header>`;
-  if (!Calc.target(S.profile, false)) return `${head()}<section class="card goal"><h2>Il me faut ton objectif</h2><p>Les menus suivent tes calories et tes protéines. Remplis d'abord ton profil.</p><button class="btn wide" data-a="go-profile">Remplir mon profil</button></section>`;
+  if (!target(false)) return `${head()}<section class="card goal"><h2>Il me faut ton objectif</h2><p>Les menus suivent tes calories et tes protéines. Remplis d'abord ton profil.</p><button class="btn wide" data-a="go-profile">Remplir mon profil</button></section>`;
   const mon = menuMon(), w = S.plan.weeks[mon], i = menuIdx(), d = w && w.days[i], k = menuDate();
   const weeks = `<div class="seg wks" role="group" aria-label="Semaine">${[[0, 'Cette semaine'], [1, 'Semaine prochaine']].map(([v, l]) => `<button class="${v === menuWeek ? 'on' : ''}" data-a="mn-week" data-v="${v}" aria-pressed="${v === menuWeek}">${l}</button>`).join('')}</div>`;
   const gear = `<button class="gear" data-a="mn-set" aria-label="Réglages des menus">${ICON.gear}</button>`;

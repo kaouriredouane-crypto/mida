@@ -2,8 +2,8 @@
    Les fichiers de app/ partagent la même portée et se chargent dans l'ordre d'index.html. */
 'use strict';
 
-const Diag = window.MidaDiag, Store = window.MidaStore, FX = window.MidaFX, Calc = window.MidaCalc, Cat = window.MidaCatalog, Plan = window.MidaPlanner;
-const TABS = ['journal', 'menus', 'aliments', 'profil'];
+const Diag = window.MidaDiag, Store = window.MidaStore, FX = window.MidaFX, Calc = window.MidaCalc, Cat = window.MidaCatalog, Plan = window.MidaPlanner, Track = window.MidaTrack;
+const TABS = ['journal', 'menus', 'suivi', 'aliments', 'profil'];
 const MEALS = { matin: 'Petit-déjeuner', midi: 'Déjeuner', gouter: 'Goûter', soir: 'Dîner' };
 const MEALS_S = { matin: 'Matin', midi: 'Midi', gouter: 'Goûter', soir: 'Soir' };
 const MACROS = [['p', 'Protéines'], ['g', 'Glucides'], ['l', 'Lipides']];
@@ -12,8 +12,8 @@ const defaults = () => ({
   v: 1, savedAt: 0, days: {},
   profile: { sex: null, birth: null, height: null, weight: null, activity: 'light', sessions: 3, goal: 'recomp' },
   favs: [], recipes: [], settings: { haptics: true, oil: 'normal', sugar: 'normal', bread: 'd-khobz', khobz: 240 },
-  plan: { people: 1, cooks: 4, friday: true, train: null, no: [], weeks: {} },
-  meta: { createdAt: Date.now(), lastExport: null, hideInstall: false },
+  plan: { people: 1, cooks: 4, friday: true, train: null, no: [], weeks: {} }, weights: {}, checks: [],
+  meta: { createdAt: Date.now(), lastExport: null, hideInstall: false, fonte: null },
 });
 let S = defaults(), dirty = false, saveT = null;
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mida') : null;
@@ -58,7 +58,10 @@ const planned = k => { const w = S.plan.weeks[monday(k)]; return w ? w.days[(dpa
 /* Un jour jamais ouvert reprend la séance prévue au menu. */
 const dayOf = k => S.days[k] || { train: !!(planned(k) || {}).train, items: [] };
 const editDay = k => S.days[k] || (S.days[k] = dayOf(k));
-const targetOf = k => Calc.target(S.profile, dayOf(k).train, dparse(k));
+/** Correction de la dépense en vigueur ce jour-là, décidée lors des bilans : le passé garde son objectif. */
+const adjAt = k => { let a = 0; for (const c of S.checks) if (c.d <= k) a = c.adj; return a; };
+const target = (train, k = today()) => Calc.target(S.profile, train, dparse(k), adjAt(k));
+const targetOf = k => target(dayOf(k).train, k);
 
 /** Habitudes de cuisine choisies dans le profil. */
 const habits = () => ({ h: S.settings.oil, s: S.settings.sugar });
@@ -68,6 +71,7 @@ const ICON = {
   plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14'), chev: svg('M9 6l6 6-6 6'), back: svg('M15 6l-6 6 6 6'), search: svg('M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20 20l-4-4'),
   heart: svg('M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z'), trash: svg('M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3'), copy: svg('M8 8h12v12H8zM16 8V4H4v12h4'),
   cart: svg('M3 4h2.500l2.300 11h9.700l2-8H6.500M9 20h.01M16.500 20h.01'), check: svg('M5 12.500l4.500 4.500L19 7'), gear: svg('M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M6 14.500v5'), swap: svg('M4 8h14l-3-3M20 16H6l3 3'), pot: svg('M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 12h2M20 12h2M9 6.500V4M15 6.500V4'),
+  scale: svg('M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9.500a6 6 0 0 1 8 0l-2 2.500h-4zM12 9l1-2'),
   share: svg('M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'), load: svg('M12 4v11M7 10l5 5 5-5M5 20h14'), bolt: svg('M13 3L5 14h6l-1 7 8-11h-6z'), dumb: svg('M6.500 6.500v11M17.500 6.500v11M3.500 9v6M20.500 9v6M6.500 12h11'),
 };
 
@@ -82,7 +86,8 @@ function toast(msg, undo) {
 let tab = 'journal', day = today(), seenToday = day;
 function render(anim) {
   const v = $('#view');
-  v.innerHTML = { journal: viewJournal, menus: viewMenus, aliments: viewFoods, profil: viewProfile }[tab]();
+  v.innerHTML = { journal: viewJournal, menus: viewMenus, suivi: viewTrack, aliments: viewFoods, profil: viewProfile }[tab]();
+  if (tab === 'suivi') bindChart(v);
   if (anim) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
   $('#tabbar').style.setProperty('--i', TABS.indexOf(tab));
   $$('.tab').forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });

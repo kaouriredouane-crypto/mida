@@ -4,20 +4,20 @@
 const seg = (k, opts, v) => `<div class="seg" role="group">${opts.map(([o, l]) => `<button class="${o === v ? 'on' : ''}" data-a="set" data-k="${k}" data-v="${o}" aria-pressed="${o === v}">${l}</button>`).join('')}</div>`;
 const picks = (k, map, v) => `<div class="picks">${Object.entries(map).map(([o, x]) => `<button class="${o === v ? 'on' : ''}" data-a="set" data-k="${k}" data-v="${o}" aria-pressed="${o === v}"><b>${x.name}</b>${x.hint ? `<em>${x.hint}</em>` : ''}</button>`).join('')}</div>`;
 function goalCard() {
-  const p = S.profile, t = Calc.target(p, false), n = p.sessions;
+  const p = S.profile, t = target(false), n = p.sessions;
   if (!t) return '<div class="card goal"><p class="muted">Remplis les quatre premières lignes : ton objectif s\'affiche ici.</p></div>';
-  const tr = Calc.target(p, true), split = n > 0 && n < 7;
+  const tr = target(true), split = n > 0 && n < 7;
   return `<div class="card goal"><h2>${Calc.GOALS[p.goal].short}</h2>
     <div class="gk"><div><b class="num">${f0(t.kcal)}</b><span>kcal ${split ? 'jour de repos' : 'par jour'}</span></div>${split ? `<div><b class="num">${f0(tr.kcal)}</b><span>kcal jour de séance</span></div>` : ''}</div>
     <p>Chaque jour : <b class="p">${t.p} g de protéines</b> et environ <b class="l">${t.l} g de lipides</b>. Le reste en glucides : <b class="g">${t.g} g</b>${split ? `, ou ${tr.g} g les jours de séance` : ''}.</p>
     ${t.notes.map(x => `<p class="warn">${esc(x)}</p>`).join('')}
-    <details><summary>D'où viennent ces chiffres ?</summary><p>Ton corps au repos dépense environ ${f0(t.bmr)} kcal (formule de Mifflin-St Jeor), et environ ${f0(t.tdee)} avec ton activité. ${t.pct ? `L'objectif applique ${t.pct < 0 ? 'un déficit' : 'un surplus'} de ${Math.abs(t.pct * 100)} %.` : 'L\'objectif reste à ce niveau.'} C'est un point de départ, juste à 10 % près pour la plupart des gens. Si ton poids ne bouge pas comme prévu après deux semaines, il faudra ajuster.</p></details></div>`;
+    <details><summary>D'où viennent ces chiffres ?</summary><p>Ton corps au repos dépense environ ${f0(t.bmr)} kcal (formule de Mifflin-St Jeor), et environ ${f0(t.tdee)} avec ton activité. ${t.pct ? `L'objectif applique ${t.pct < 0 ? 'un déficit' : 'un surplus'} de ${Math.abs(t.pct * 100)} %.` : 'L\'objectif reste à ce niveau.'} C'est un point de départ, juste à 10 % près pour la plupart des gens. ${adjAt(today()) ? `Tes bilans l'ont corrigé de ${adjAt(today()) > 0 ? '+' : '−'}${f0(Math.abs(adjAt(today())))} kcal de dépense.` : 'Tous les quinze jours, le bilan du suivi propose de l\'ajuster à ton poids réel.'}</p></details></div>`;
 }
 function viewProfile() {
   const p = S.profile, inp = (k, l, u, ph) => `<label class="ln"><span>${l}</span><span><input data-f="pf" data-k="${k}" inputmode="decimal" placeholder="${ph}" value="${p[k] == null ? '' : String(p[k]).replace('.', ',')}" maxlength="5"><i>${u}</i></span></label>`;
   return `<header class="head"><h1>Profil</h1></header><div id="goal">${goalCard()}</div>
     <section class="card form2"><div class="ln"><span>Sexe</span>${seg('sex', [['f', 'Femme'], ['m', 'Homme']], p.sex)}</div>
-      ${inp('birth', 'Année de naissance', '', '1990')}${inp('height', 'Taille', 'cm', '175')}${inp('weight', 'Poids', 'kg', '78')}</section>
+      ${inp('birth', 'Année de naissance', '', '1990')}${inp('height', 'Taille', 'cm', '175')}${lastKg() == null ? inp('weight', 'Poids', 'kg', '78') : `<button class="ln wt" data-a="weigh"><span>Poids</span><em>${f1(p.weight)} kg, selon ta tendance</em></button>`}</section>
     <h3>Ton but</h3>${picks('goal', Calc.GOALS, p.goal)}
     <h3>Tes journées, hors sport</h3>${picks('activity', Calc.ACTIVITY, p.activity)}
     <h3>Séances de musculation par semaine</h3>${seg('sessions', [0, 1, 2, 3, 4, 5, 6].map(n => [n, n]), p.sessions)}
@@ -52,9 +52,10 @@ async function exportData() {
 }
 async function importFile(file) {
   let d = null;
-  try { if (file.size < 3e7) d = JSON.parse(await file.text()); } catch (e) { d = null; }
+  try { if (file.size < 8e7) d = JSON.parse(await file.text()); } catch (e) { d = null; }
+  if (d && (d.fonte === 'chiffre' || (Array.isArray(d.workouts) && Array.isArray(d.programs)))) { fonteData(d); return; }
   if (!d || d.app !== 'mida' || !d.days) { toast('Ce fichier n\'est pas une sauvegarde Mida'); return; }
   const n = Store.sanitize(d, defaults), k = Object.keys(n.days).length;
-  confirmSheet('Importer cette sauvegarde ?', `Elle contient ${k} jour${k > 1 ? 's' : ''}. Elle remplacera ce qui est sur ce téléphone.`, 'Remplacer mes données', () => { const old = S; S = n; applySettings(); save(true); render(); toast('Sauvegarde importée', () => { S = old; applySettings(); save(true); render(); }); });
+  confirmSheet('Importer cette sauvegarde ?', `Elle contient ${k} jour${k > 1 ? 's' : ''} de journal et ${Object.keys(n.weights).length} mesure${Object.keys(n.weights).length > 1 ? 's' : ''}. Elle remplacera ce qui est sur ce téléphone.`, 'Remplacer mes données', () => { const old = S; S = n; applySettings(); save(true); render(); toast('Sauvegarde importée', () => { S = old; applySettings(); save(true); render(); }); });
 }
 const applySettings = () => { FX.setHaptics(S.settings.haptics); Cat.setKhobz(S.settings.khobz); Cat.setMine(S.recipes); };

@@ -18,14 +18,15 @@ window.MidaCalc = (function () {
   const TRAIN_SHIFT = 160; // kcal de glucides (40 g) en plus un jour de séance, repris sur les jours de repos
   const bmi = p => p.weight / (p.height / 100) ** 2;
 
-  /** Objectif du jour. `train` : jour de séance. Renvoie null si le profil est incomplet. */
-  function target(p, train, now = new Date()) {
+  /** Objectif du jour. `train` : jour de séance. `adj` : correction de la dépense tirée du suivi.
+      Renvoie null si le profil est incomplet. */
+  function target(p, train, now = new Date(), adj = 0) {
     if (!p || !p.sex || !p.birth || !p.height || !p.weight) return null;
     const age = now.getFullYear() - p.birth, b = bmi(p), notes = [];
     const bmr = 10 * p.weight + 6.25 * p.height - 5 * age + (p.sex === 'm' ? 5 : -161);
     const n = Math.min(7, Math.max(0, p.sessions || 0));
     // musculation : environ 4 kcal par kg et par heure au-dessus du repos
-    const tdee = bmr * ACTIVITY[p.activity].f + n * 4 * p.weight / 7;
+    const tdee = bmr * ACTIVITY[p.activity].f + n * 4 * p.weight / 7 + adj;
     let d = GOALS[p.goal].d;
     if (d < 0 && age < 18) { d = 0; notes.push('Avant 18 ans, Mida ne propose pas de déficit : demande conseil à un médecin.'); }
     else if (d < 0 && b < 18.5) { d = 0; notes.push('Ton poids est déjà bas pour ta taille : Mida ne propose pas de déficit.'); }
