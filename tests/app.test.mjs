@@ -84,6 +84,6 @@ test('favoris, recette du plat, et boutons assez grands', async () => {
   const small = () => page.evaluate(() => [...document.querySelectorAll('button, summary')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(b => b.outerHTML.slice(0, 80)));
   assert.deepEqual(await small(), []); await page.click('.sheet .x'); await page.waitForTimeout(400);
   await page.fill('[data-f="q"]', ''); await page.click('[data-a="filter"][data-k="favoris"]'); assert.match(await page.textContent('.res'), /Harira/);
-  for (const t of ['journal', 'profil', 'aliments']) { await page.click(`.tab[data-tab="${t}"]`); assert.deepEqual(await small(), [], t); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), t); }
+  for (const t of ['journal', 'menus', 'profil', 'aliments']) { await page.click(`.tab[data-tab="${t}"]`); assert.deepEqual(await small(), [], t); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), t); }
   await done(o);
 });

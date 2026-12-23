@@ -58,6 +58,31 @@ window.MidaStore = (function () {
     const name = str(x.name, 80), parts = (Array.isArray(x.parts) ? x.parts : []).slice(0, 60).filter(p => Array.isArray(p) && id(p[0]) && !/^r-/.test(p[0]) && nb(p[1], .1, 20000) != null).map(p => [p[0], nb(p[1], .1, 20000)]);
     return name && parts.length ? { id: x.id, name, parts, servings: nb(x.servings, 1, 100) || 1, weight: nb(x.weight, 1, 100000) } : null;
   }
+  /** Menus : réglages et semaines (clé : le lundi). Les douze dernières semaines sont gardées. */
+  function plan(x) {
+    x = isObj(x) ? x : {};
+    const weeks = {}, w = isObj(x.weeks) ? x.weeks : {};
+    Object.keys(w).filter(k => DAY_RE.test(k) && isObj(w[k])).sort().slice(-12).forEach(k => {
+      const got = {}; if (isObj(w[k].got)) Object.keys(w[k].got).filter(id).slice(0, 400).forEach(g => { const v = nb(w[k].got[g], 0, 1e6); if (v != null) got[g] = v; });
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = Array.isArray(w[k].days) ? w[k].days[i] : null; if (!isObj(d) || !isObj(d.meals)) return null;
+        const meals = {};
+        MEALS.forEach(m => {
+          const e = d.meals[m]; if (!isObj(e) || !id(e.t)) return;
+          const items = (Array.isArray(e.items) ? e.items : []).slice(0, 30).filter(z => isObj(z) && id(z.ref) && nb(z.q, .1, 10000) != null).map(z => ({ ref: z.ref, u: str(z.u, 40), c: nb(z.c, 0, 10000) || 1, q: nb(z.q, .1, 10000) }));
+          const o = { t: e.t, items }; if (e.cook === true) o.cook = true; if (Number.isInteger(e.left) && e.left >= 0 && e.left < 7) o.left = e.left; if (e.done === true) o.done = true;
+          if (items.length) meals[m] = o;
+        });
+        return { train: d.train === true, meals };
+      });
+      if (days.some(Boolean)) weeks[k] = { days, got };
+    });
+    return {
+      people: Math.round(nb(x.people, 1, 8) || 1), cooks: Math.round(nb(x.cooks, 2, 7) || 4), friday: x.friday !== false,
+      train: Array.isArray(x.train) ? [...new Set(x.train.filter(n => Number.isInteger(n) && n >= 0 && n < 7))].sort() : null,
+      no: [...new Set((Array.isArray(x.no) ? x.no : []).map(id).filter(Boolean))].slice(0, 200), weeks,
+    };
+  }
   function sanitize(d, defaults) {
     const b = defaults(); if (!isObj(d)) return b;
     const p = isObj(d.profile) ? d.profile : {}, s = isObj(d.settings) ? d.settings : {}, m = isObj(d.meta) ? d.meta : {};
@@ -65,7 +90,7 @@ window.MidaStore = (function () {
     if (isObj(d.days)) Object.keys(d.days).filter(k => DAY_RE.test(k)).slice(0, 8000).forEach(k => {
       const x = d.days[k]; if (!isObj(x)) return;
       const items = (Array.isArray(x.items) ? x.items : []).slice(0, 200).map(item).filter(Boolean);
-      if (items.length || x.train === true) days[k] = { train: x.train === true, items };
+      if (items.length || x.train === true || x.set === true) { days[k] = { train: x.train === true, items }; if (x.set === true) days[k].set = true; }
     });
     const year = new Date().getFullYear();
     return {
@@ -73,6 +98,7 @@ window.MidaStore = (function () {
       profile: { sex: oneOf(p.sex, ['m', 'f'], null), birth: nb(p.birth, year - 100, year - 12), height: nb(p.height, 120, 230), weight: nb(p.weight, 30, 300), activity: oneOf(p.activity, Object.keys(C.ACTIVITY), 'light'), sessions: Math.round(nb(p.sessions, 0, 7) ?? 3), goal: oneOf(p.goal, Object.keys(C.GOALS), 'recomp') },
       favs: [...new Set((Array.isArray(d.favs) ? d.favs : []).map(id).filter(Boolean))].slice(0, 500),
       recipes: [...new Map((Array.isArray(d.recipes) ? d.recipes : []).slice(0, 500).map(recipe).filter(Boolean).map(r => [r.id, r])).values()],
+      plan: plan(d.plan),
       settings: { haptics: s.haptics !== false, oil: oneOf(s.oil, Object.keys(C.LEVELS.h), 'normal'), sugar: oneOf(s.sugar, Object.keys(C.LEVELS.s), 'normal'), bread: oneOf(s.bread, ['d-khobz', 'd-khobz-complet', 'd-khobz-orge'], 'd-khobz'), khobz: Math.round(nb(s.khobz, 60, 1000) || 240) },
       meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true },
     };

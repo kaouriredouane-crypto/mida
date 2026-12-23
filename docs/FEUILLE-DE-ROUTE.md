@@ -1,12 +1,12 @@
 # Feuille de route de Mida
 
-Validée le 22 décembre 2026. Statut : **lots 1 et 2 faits**, lots 3 à 5 à valider un par un.
+Validée le 22 décembre 2026. Statut : **lots 1 à 3 faits**, lots 4 et 5 à valider un par un.
 
 | Lot | Contenu |
 |---|---|
 | **1. Journal** (fait) | Profil et objectif, aliments, premiers plats marocains, portions maison, total du jour |
 | **2. Cuisine** (fait) | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
-| **3. Menus** | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
+| **3. Menus** (fait) | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
 | **4. Suivi** | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
 | **5. Extras** | Mode Ramadan, code-barres (demande Internet) |
 
@@ -16,3 +16,4 @@ Validée le 22 décembre 2026. Statut : **lots 1 et 2 faits**, lots 3 à 5 à va
 - Déficit de 15 % pour perdre du gras en gagnant du muscle ; 20 % si la perte de gras est prioritaire. Choix de l'app, à ajuster selon le poids réel.
 - Pas de déficit avant 18 ans ni sous un IMC de 18,5.
 - Plats maison comparés aux exemples de la table marocaine du HCP : écart de moins de 35 %.
+- Menus : 2 repas de poisson par semaine dont un gras, légumes secs au moins 2 fois, viande hors volaille limitée à 500 g ([recommandations](https://www.sante.fr/les-recommandations-sur-lalimentation-lactivite-physique-et-la-sedentarite)). Un reste se mange au plus tard le lendemain.
