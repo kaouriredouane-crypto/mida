@@ -1,13 +1,13 @@
 # Feuille de route de Mida
 
-Validée le 22 décembre 2026. Statut : **lots 1 à 3 faits**, lots 4 et 5 à valider un par un.
+Validée le 22 décembre 2026. Statut : **lots 1 à 4 faits**, lot 5 à valider.
 
 | Lot | Contenu |
 |---|---|
 | **1. Journal** (fait) | Profil et objectif, aliments, premiers plats marocains, portions maison, total du jour |
 | **2. Cuisine** (fait) | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
 | **3. Menus** (fait) | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
-| **4. Suivi** | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
+| **4. Suivi** (fait) | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
 | **5. Extras** | Mode Ramadan, code-barres (demande Internet) |
 
 ## Repères retenus
@@ -17,3 +17,6 @@ Validée le 22 décembre 2026. Statut : **lots 1 à 3 faits**, lots 4 et 5 à va
 - Pas de déficit avant 18 ans ni sous un IMC de 18,5.
 - Plats maison comparés aux exemples de la table marocaine du HCP : écart de moins de 35 %.
 - Menus : 2 repas de poisson par semaine dont un gras, légumes secs au moins 2 fois, viande hors volaille limitée à 500 g ([recommandations](https://www.sante.fr/les-recommandations-sur-lalimentation-lactivite-physique-et-la-sedentarite)). Un reste se mange au plus tard le lendemain.
+- Suivi : la dépense réelle se déduit des calories notées et de la pente des pesées sur 2 à 4 semaines (7 700 kcal par kg, ordre de grandeur). La correction est pondérée par la dispersion des pesées, limitée à 250 kcal par bilan, et toujours soumise à l'accord de l'utilisateur. Sous 80 kcal d'écart, rien n'est proposé.
+- Alerte au-delà de 1 % du poids perdu par semaine : la zone conseillée aux pratiquants de musculation est de 0,5 à 1 % ([revue](https://pmc.ncbi.nlm.nih.gov/articles/PMC8471721)).
+- Simulation (300 personnes, pesées à ± 0,6 kg) : une erreur de départ de 300 kcal tombe vers 60 après cinq bilans avec une pesée par jour, vers 95 avec trois par semaine.

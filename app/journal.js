@@ -43,6 +43,7 @@ function viewJournal() {
     ${Diag.updateReady() ? '<div class="card note"><p><b>Nouvelle version prête.</b> Tes données restent en place.</p><button class="btn sm" data-a="apply-update">Mettre à jour</button></div>' : ''}
     ${ios && !S.meta.hideInstall ? `<div class="card note"><p><b>Installe Mida.</b> Touche Partager dans Safari, puis « Sur l'écran d'accueil ».</p><button class="btn sm soft" data-a="hide-install">Compris</button></div>` : ''}
     ${weekStrip()}
+    ${reviewNote()}
     <section class="card day">${star(tot.kcal, t)}${t || d.items.length ? macroBars(tot, t) : ''}
       ${t ? `<button class="train ${d.train ? 'on' : ''}" data-a="train" aria-pressed="${d.train}">${ICON.dumb}<span><b>${d.train ? 'Jour de séance' : day === today() ? 'Séance aujourd\'hui ?' : 'Séance ce jour-là ?'}</b><em>${d.train ? 'Glucides augmentés pour l\'entraînement' : 'Touche pour augmenter les glucides'}</em></span></button>`
       : `<div class="ask"><p>Indique ta taille, ton poids et ton but : Mida calcule tes calories et tes protéines.</p><button class="btn" data-a="go-profile">Calculer mon objectif</button></div>`}</section>

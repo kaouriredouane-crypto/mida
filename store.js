@@ -83,6 +83,18 @@ window.MidaStore = (function () {
       no: [...new Set((Array.isArray(x.no) ? x.no : []).map(id).filter(Boolean))].slice(0, 200), weeks,
     };
   }
+  /** Suivi : une mesure par jour. `src: 'f'` : elle vient de Fonte. */
+  function weights(x) {
+    const out = {};
+    if (isObj(x)) Object.keys(x).filter(k => DAY_RE.test(k) && isObj(x[k])).sort().slice(-5000).forEach(k => {
+      const e = x[k], o = {}, ok = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi; // hors bornes : écarté, jamais tronqué
+      if (ok(e.kg, 30, 300)) o.kg = Math.round(e.kg * 10) / 10; if (ok(e.waist, 40, 200)) o.waist = Math.round(e.waist * 10) / 10;
+      if (o.kg == null && o.waist == null) return;
+      if (e.src === 'f') o.src = 'f'; out[k] = o;
+    });
+    return out;
+  }
+  const checks = x => (Array.isArray(x) ? x : []).filter(c => isObj(c) && DAY_RE.test(c.d) && nb(c.adj, -600, 600) != null).map(c => ({ d: c.d, adj: Math.round(nb(c.adj, -600, 600)) })).sort((a, b) => a.d < b.d ? -1 : 1).slice(-300);
   function sanitize(d, defaults) {
     const b = defaults(); if (!isObj(d)) return b;
     const p = isObj(d.profile) ? d.profile : {}, s = isObj(d.settings) ? d.settings : {}, m = isObj(d.meta) ? d.meta : {};
@@ -98,9 +110,9 @@ window.MidaStore = (function () {
       profile: { sex: oneOf(p.sex, ['m', 'f'], null), birth: nb(p.birth, year - 100, year - 12), height: nb(p.height, 120, 230), weight: nb(p.weight, 30, 300), activity: oneOf(p.activity, Object.keys(C.ACTIVITY), 'light'), sessions: Math.round(nb(p.sessions, 0, 7) ?? 3), goal: oneOf(p.goal, Object.keys(C.GOALS), 'recomp') },
       favs: [...new Set((Array.isArray(d.favs) ? d.favs : []).map(id).filter(Boolean))].slice(0, 500),
       recipes: [...new Map((Array.isArray(d.recipes) ? d.recipes : []).slice(0, 500).map(recipe).filter(Boolean).map(r => [r.id, r])).values()],
-      plan: plan(d.plan),
+      plan: plan(d.plan), weights: weights(d.weights), checks: checks(d.checks),
       settings: { haptics: s.haptics !== false, oil: oneOf(s.oil, Object.keys(C.LEVELS.h), 'normal'), sugar: oneOf(s.sugar, Object.keys(C.LEVELS.s), 'normal'), bread: oneOf(s.bread, ['d-khobz', 'd-khobz-complet', 'd-khobz-orge'], 'd-khobz'), khobz: Math.round(nb(s.khobz, 60, 1000) || 240) },
-      meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true },
+      meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true, fonte: ts(m.fonte) },
     };
   }
   return { MEALS, load, save, sanitize };
