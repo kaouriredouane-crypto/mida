@@ -12,8 +12,8 @@ const defaults = () => ({
   v: 1, savedAt: 0, days: {},
   profile: { sex: null, birth: null, height: null, weight: null, activity: 'light', sessions: 3, goal: 'recomp' },
   favs: [], recipes: [], settings: { haptics: true, oil: 'normal', sugar: 'normal', bread: 'd-khobz', khobz: 240 },
-  plan: { people: 1, cooks: 4, friday: true, train: null, no: [], weeks: {} }, weights: {}, checks: [],
-  meta: { createdAt: Date.now(), lastExport: null, hideInstall: false, fonte: null },
+  plan: { people: 1, cooks: 4, friday: true, train: null, no: [], weeks: {} }, weights: {}, checks: [], fasts: [], products: [],
+  meta: { createdAt: Date.now(), lastExport: null, hideInstall: false, fonte: null, hideRam: null },
 });
 let S = defaults(), dirty = false, saveT = null;
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mida') : null;
@@ -72,6 +72,7 @@ const ICON = {
   heart: svg('M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z'), trash: svg('M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3'), copy: svg('M8 8h12v12H8zM16 8V4H4v12h4'),
   cart: svg('M3 4h2.500l2.300 11h9.700l2-8H6.500M9 20h.01M16.500 20h.01'), check: svg('M5 12.500l4.500 4.500L19 7'), gear: svg('M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M6 14.500v5'), swap: svg('M4 8h14l-3-3M20 16H6l3 3'), pot: svg('M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 12h2M20 12h2M9 6.500V4M15 6.500V4'),
   scale: svg('M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9.500a6 6 0 0 1 8 0l-2 2.500h-4zM12 9l1-2'),
+  scan: svg('M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16M8 8v8M11 8v8M13.500 8v8M16 8v8'),
   share: svg('M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'), load: svg('M12 4v11M7 10l5 5 5-5M5 20h14'), bolt: svg('M13 3L5 14h6l-1 7 8-11h-6z'), dumb: svg('M6.500 6.500v11M17.500 6.500v11M3.500 9v6M20.500 9v6M6.500 12h11'),
 };
 

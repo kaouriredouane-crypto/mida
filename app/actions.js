@@ -14,6 +14,8 @@ const actions = {
   'mn-make': () => makeWeek(),
   'mn-set': () => menuSettings(),
   'mn-meal': el => mealSheet(menuDate(), el.dataset.m),
+  ...ramadanActions,
+  scan: () => scanSheet(null),
   weigh: el => weighSheet(el.dataset.d),
   'tr-range': el => { trackRange = el.dataset.v; haptic('light'); render(); },
   'tr-list': () => measuresSheet(),
@@ -39,7 +41,7 @@ const actions = {
   export: exportData,
   import: () => $('#imp').click(),
   diag: () => openSheet(`<ul class="log">${Diag.list().map(x => `<li><b>${esc(x.w)}</b> ${esc(x.m)}${x.n ? ` (${x.n} fois)` : ''}</li>`).join('')}</ul>`, { title: 'Journal des erreurs' }),
-  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, tes menus, ton profil, tes pesées, tes recettes et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); applySettings(); save(true); render(); toast('Tout est effacé', () => { S = old; applySettings(); save(true); render(); }); }, true),
+  reset: () => confirmSheet('Tout effacer ?', 'Ton journal, tes menus, ton profil, tes pesées, tes recettes, tes produits et tes favoris seront supprimés de ce téléphone.', 'Tout effacer', () => { const old = S; S = defaults(); applySettings(); save(true); render(); toast('Tout est effacé', () => { S = old; applySettings(); save(true); render(); }); }, true),
 };
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.tab'); if (t) { setTab(t.dataset.tab); return; }

@@ -1,6 +1,6 @@
 # Feuille de route de Mida
 
-Validée le 22 décembre 2026. Statut : **lots 1 à 4 faits**, lot 5 à valider.
+Validée le 22 décembre 2026. Statut : **les cinq lots sont faits**.
 
 | Lot | Contenu |
 |---|---|
@@ -8,7 +8,7 @@ Validée le 22 décembre 2026. Statut : **lots 1 à 4 faits**, lot 5 à valider.
 | **2. Cuisine** (fait) | Davantage de plats marocains et méditerranéens, huile et pain réglables, recettes personnelles |
 | **3. Menus** (fait) | Semaine selon l'objectif, remplacement d'un plat, liste de courses |
 | **4. Suivi** (fait) | Tendance du poids, ajustement des calories, échange avec Fonte par fichier |
-| **5. Extras** | Mode Ramadan, code-barres (demande Internet) |
+| **5. Extras** (fait) | Mode Ramadan, code-barres (demande Internet) |
 
 ## Repères retenus
 - Dépense de repos : formule de Mifflin-St Jeor, à 10 % près pour environ 8 personnes sur 10 ([étude](https://pubmed.ncbi.nlm.nih.gov/23631843/)).
@@ -20,3 +20,5 @@ Validée le 22 décembre 2026. Statut : **lots 1 à 4 faits**, lot 5 à valider.
 - Suivi : la dépense réelle se déduit des calories notées et de la pente des pesées sur 2 à 4 semaines (7 700 kcal par kg, ordre de grandeur). La correction est pondérée par la dispersion des pesées, limitée à 250 kcal par bilan, et toujours soumise à l'accord de l'utilisateur. Sous 80 kcal d'écart, rien n'est proposé.
 - Alerte au-delà de 1 % du poids perdu par semaine : la zone conseillée aux pratiquants de musculation est de 0,5 à 1 % ([revue](https://pmc.ncbi.nlm.nih.gov/articles/PMC8471721)).
 - Simulation (300 personnes, pesées à ± 0,6 kg) : une erreur de départ de 300 kcal tombe vers 60 après cinq bilans avec une pesée par jour, vers 95 avec trois par semaine.
+- Ramadan : dates tirées du calendrier Umm al-Qura du téléphone, à corriger d'un jour selon l'annonce officielle. Même objectif du jour, réparti environ 28 % au shour, 37 % au ftour, 35 % au dîner (choix de l'app).
+- Codes-barres : EAN-13, UPC-A et EAN-8. Un code n'est accepté que si deux lignes de l'image concordent et si sa clé est juste.

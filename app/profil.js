@@ -26,6 +26,7 @@ function viewProfile() {
       <div><span>Sucre dans le thé et les jus</span>${seg('sugar', Object.entries(SWEET), S.settings.sugar)}</div>
       <div><span>Ton pain habituel</span>${seg('bread', [['d-khobz', 'Blanc'], ['d-khobz-complet', 'Complet'], ['d-khobz-orge', 'Orge']], S.settings.bread)}</div>
       <label class="ln"><span>Poids d'un pain rond entier</span><span><input data-f="khobz" inputmode="numeric" maxlength="4" value="${S.settings.khobz}"><i>g</i></span></label></section>
+    ${ramadanCard()}
     <p class="src">Mida donne des repères, pas un avis médical. En cas de grossesse, de diabète, de maladie ou de traitement, parles-en d'abord à un professionnel de santé.</p>
     <h3>Tes données</h3><section class="card menu"><p>Tout reste sur ce téléphone. ${S.meta.lastExport ? `Dernière sauvegarde le ${DL.format(new Date(S.meta.lastExport))}.` : 'Aucune sauvegarde pour l\'instant.'}</p>
       <button data-a="export">${ICON.share}Exporter une sauvegarde</button><button data-a="import">${ICON.load}Importer une sauvegarde</button><button data-a="set" data-k="haptics" aria-pressed="${S.settings.haptics}">${ICON.bolt}Vibrations : ${S.settings.haptics ? 'oui' : 'non'}</button><button class="danger" data-a="reset">${ICON.trash}Tout effacer</button></section>
@@ -58,4 +59,4 @@ async function importFile(file) {
   const n = Store.sanitize(d, defaults), k = Object.keys(n.days).length;
   confirmSheet('Importer cette sauvegarde ?', `Elle contient ${k} jour${k > 1 ? 's' : ''} de journal et ${Object.keys(n.weights).length} mesure${Object.keys(n.weights).length > 1 ? 's' : ''}. Elle remplacera ce qui est sur ce téléphone.`, 'Remplacer mes données', () => { const old = S; S = n; applySettings(); save(true); render(); toast('Sauvegarde importée', () => { S = old; applySettings(); save(true); render(); }); });
 }
-const applySettings = () => { FX.setHaptics(S.settings.haptics); Cat.setKhobz(S.settings.khobz); Cat.setMine(S.recipes); };
+const applySettings = () => { FX.setHaptics(S.settings.haptics); Cat.setKhobz(S.settings.khobz); Cat.setPacks(S.products); Cat.setMine(S.recipes); };

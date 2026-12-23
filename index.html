@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://world.openfoodfacts.org; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#E9F0EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1512" media="(prefers-color-scheme: dark)">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mida">
-<meta name="mida-version" content="1.3.0">
+<meta name="mida-version" content="1.4.0">
 <title>Mida</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -36,9 +36,12 @@
 <script src="catalog.js"></script>
 <script src="planner.js"></script>
 <script src="track.js"></script>
+<script src="barcode.js"></script>
 <script src="store.js"></script>
 <script src="fx.js"></script>
 <script src="app/base.js"></script>
+<script src="app/ramadan.js"></script>
+<script src="app/scan.js"></script>
 <script src="app/journal.js"></script>
 <script src="app/menus.js"></script>
 <script src="app/suivi.js"></script>
