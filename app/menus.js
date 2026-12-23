@@ -28,7 +28,7 @@ function phrase(i, title) {
 /** Réglages passés au calcul des menus. */
 function planOpts(mon) {
   const prev = S.plan.weeks[dshift(mon, -7)], recent = prev ? prev.days.filter(Boolean).flatMap(d => Object.values(d.meals)).filter(m => m.cook).map(m => m.t) : [];
-  return Object.assign(habits(), { bread: S.settings.bread, khobz: S.settings.khobz, cooks: S.plan.cooks, friday: S.plan.friday, train: trainDays(), no: S.plan.no, favs: S.favs, recent, from: mon === monday(today()) ? todayIdx() : 0, target: i => Calc.target(S.profile, trainDays().includes(i), dparse(dshift(mon, i))) });
+  return Object.assign(habits(), { bread: S.settings.bread, khobz: S.settings.khobz, cooks: S.plan.cooks, friday: S.plan.friday, train: trainDays(), no: S.plan.no, favs: S.favs, recent, from: mon === monday(today()) ? todayIdx() : 0, target: i => target(trainDays().includes(i), dshift(mon, i)), fast: i => fasts(dshift(mon, i)) });
 }
 const planTarget = (k, d) => target(d.train, k);
 const planItems = m => (m ? m.items : []).filter(i => Cat.get(i.ref));
@@ -45,7 +45,7 @@ function makeWeek() {
 function menuCard(k, d, m) {
   const e = d.meals[m]; if (!e) return '';
   const l = planItems(e), v = planSum(l), tag = e.cook ? `<i class="tag">${ICON.pot}À cuisiner</i>` : e.left != null ? `<i class="tag soft">Reste de ${DAYS_L[e.left].toLowerCase()}</i>` : '';
-  return `<section class="card plan ${e.done ? 'done' : ''}"><button class="pl" data-a="mn-meal" data-m="${m}"><span class="when">${MEALS[m]}${tag}</span><b>${esc(Plan.title(m, e.t))}</b>
+  return `<section class="card plan ${e.done ? 'done' : ''}"><button class="pl" data-a="mn-meal" data-m="${m}"><span class="when">${(d.fast ? FASTING[m][0] : MEALS[m])}${tag}</span><b>${esc(Plan.title(m, e.t))}</b>
       <em>${esc(l.map(i => phrase(i, e.t)).join(', '))}</em></button>
     <footer><span class="num">${f0(v.kcal)} kcal · ${f0(v.p)} g prot.</span>${e.done ? `<span class="ok">${ICON.check}Noté</span>` : k <= today() ? `<button class="btn sm" data-a="mn-log" data-m="${m}">Noter</button>` : `<button class="btn sm soft" data-a="mn-meal" data-m="${m}">Changer</button>`}</footer></section>`;
 }
@@ -67,7 +67,8 @@ function viewMenus() {
     return `<button class="wd ${j === i ? 'on' : ''} ${date === today() ? 'now' : ''}" data-a="mn-day" data-i="${j}" ${x ? '' : 'disabled'} aria-label="${n}${x && x.train ? ', jour de séance' : ''}" ${j === i ? 'aria-current="date"' : ''}><span>${n[0]}</span><i><em style="height:${done}%"></em></i><b class="num">${dparse(date).getDate()}</b><u class="${x && x.train ? 'tr' : ''}"></u></button>`; }).join('')}</div>`;
   if (!d) return `${head(gear)}${weeks}${strip}<div class="none"><b>Pas de menu ce jour-là</b></div>`;
   const tot = planSum(Plan.MEALS.flatMap(m => planItems(d.meals[m]))), T = planTarget(k, d), left = shopList().reduce((a, x) => a + x.list.filter(z => !z.got && x.aisle !== 'À vérifier au placard').length, 0);
-  return `${head(gear)}${weeks}${strip}
+  const stale = w.days.some((x, j) => x && dshift(mon, j) >= today() && !!x.fast !== fasts(dshift(mon, j)));
+  return `${head(gear)}${weeks}${strip}${stale ? '<div class="card note"><p><b>Tes jours de jeûne ont changé.</b> Refais la semaine pour adapter les repas.</p><button class="btn sm" data-a="mn-make">Refaire</button></div>' : ''}
     <button class="card shopb" data-a="mn-shop">${ICON.cart}<span><b>Liste de courses</b><em>${left ? `${left} article${left > 1 ? 's' : ''} à prendre` : 'Tout est pris'}${S.plan.people > 1 ? ` · ${S.plan.people} personnes` : ''}</em></span>${ICON.chev}</button>
     <section class="card day pday"><div class="pd"><h2>${k === today() ? 'Aujourd\'hui' : `${DAYS_L[i]} ${dparse(k).getDate()}`}</h2><span class="num">${f0(tot.kcal)}${T ? ` / ${f0(T.kcal)}` : ''} kcal</span></div>${d.train ? `<p class="tline">${ICON.dumb}Jour de séance : plus de glucides</p>` : ''}${macroBars(tot, T)}</section>
     ${Plan.MEALS.map(m => menuCard(k, d, m)).join('')}
@@ -80,7 +81,7 @@ function logMeal(k, m) {
   const h = habits(), items = planItems(e).map(i => { const x = Cat.tune(Cat.get(i.ref), h), kn = Calc.knobs(x); return Object.assign({ id: uid(), m, ref: x.id, n: x.name, q: i.q, u: i.u, c: i.c }, kn.h ? { h: h.h } : {}, kn.s ? { s: h.s } : {}, Calc.scale(x, i.q)); });
   if (!items.length) return;
   const had = S.days[k], ids = items.map(x => x.id); editDay(k).items.push(...items); e.done = true; save(); haptic('success'); render();
-  toast(`${MEALS[m]} noté`, () => { delete e.done; if (had) S.days[k].items = S.days[k].items.filter(x => !ids.includes(x.id)); else delete S.days[k]; save(); render(); });
+  toast(`${mealName(m, k)} noté`, () => { delete e.done; if (had) S.days[k].items = S.days[k].items.filter(x => !ids.includes(x.id)); else delete S.days[k]; save(); render(); });
 }
 
 /** Détail d'un repas prévu et autres idées. */
@@ -95,7 +96,7 @@ function mealSheet(k, m) {
       ${pot ? `<details class="recipe"><summary>Quoi mettre dans la marmite</summary><ul>${rec.parts.map(([c, g]) => [Cat.get(c), g * pot / rec.weight]).filter(a => a[1] >= 1).sort((a, b) => b[1] - a[1]).map(([a, g]) => `<li><span>${esc(a.name)}</span><b class="num">${f0(g)} g</b></li>`).join('')}</ul><p>Poids crus, pour tous les repas prévus avec ce plat${n > 1 ? `, ${n} personnes` : ''}.</p></details>` : ''}
       ${alts.length ? `<h3>Remplacer par</h3><div class="card list">${alts.map((x, j) => `<button class="row" data-a="use" data-i="${j}"><span>${line(x)}</button>`).join('')}</div>` : ''}
       ${main && !e.done && Plan.mains.includes(e.t) ? '<button class="btn wide danger" data-a="ban">Ne plus me proposer ce plat</button>' : ''}`,
-    { title: `${MEALS[m]}, ${DAYS_L[i].toLowerCase()}`, foot: !e.done && k <= today() ? '<button class="btn wide" data-a="log">Noter dans mon journal</button>' : '' });
+    { title: `${(d.fast ? FASTING[m][0] : MEALS[m])}, ${DAYS_L[i].toLowerCase()}`, foot: !e.done && k <= today() ? '<button class="btn wide" data-a="log">Noter dans mon journal</button>' : '' });
   const put = (x, msg, undo2) => {
     const old = JSON.stringify(w.days); d.meals[m] = x;
     // le reste du lendemain suit le plat cuisiné

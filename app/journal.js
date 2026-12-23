@@ -31,7 +31,7 @@ const qty = x => x.u && x.u !== 'g' ? `${(Math.round(x.c * 100) / 100).toLocaleS
 function mealCard(m) {
   const list = dayOf(day).items.filter(x => x.m === m), tot = Calc.sum(list), prev = dayOf(dshift(day, -1)).items.filter(x => x.m === m);
   const pd = !list.length && day <= today() && planned(day), plan = pd && pd.meals[m] && !pd.meals[m].done ? pd.meals[m] : null;
-  return `<section class="card meal"><header><h2>${MEALS[m]}</h2><span class="num">${list.length ? `${f0(tot.kcal)} kcal` : ''}</span><button class="add" data-a="add" data-m="${m}" aria-label="Ajouter au ${MEALS[m].toLowerCase()}">${ICON.plus}</button></header>
+  return `<section class="card meal"><header><h2>${mealName(m)}</h2><span class="num">${list.length ? `${f0(tot.kcal)} kcal` : ''}</span><button class="add" data-a="add" data-m="${m}" aria-label="Ajouter au ${mealName(m).toLowerCase()}">${ICON.plus}</button></header>
     ${list.map(x => `<button class="row" data-a="item" data-id="${esc(x.id)}"><span><b>${esc(x.n)}</b><em>${qty(x)}${extra(x)}</em></span><strong class="num">${f0(x.kcal)}<em>${f0(x.p)} g prot.</em></strong></button>`).join('')}
     ${plan ? `<button class="same" data-a="log-plan" data-m="${m}">${ICON.check}<span>Noter le repas prévu : ${esc(Plan.title(m, plan.t))}</span></button>` : ''}
     ${!list.length && !plan && prev.length ? `<button class="same" data-a="same" data-m="${m}">${ICON.copy}<span>Comme la veille : ${esc(prev.map(x => x.n).join(', '))}</span></button>` : ''}</section>`;
@@ -43,11 +43,11 @@ function viewJournal() {
     ${Diag.updateReady() ? '<div class="card note"><p><b>Nouvelle version prête.</b> Tes données restent en place.</p><button class="btn sm" data-a="apply-update">Mettre à jour</button></div>' : ''}
     ${ios && !S.meta.hideInstall ? `<div class="card note"><p><b>Installe Mida.</b> Touche Partager dans Safari, puis « Sur l'écran d'accueil ».</p><button class="btn sm soft" data-a="hide-install">Compris</button></div>` : ''}
     ${weekStrip()}
-    ${reviewNote()}
+    ${ramadanNote()}${reviewNote()}
     <section class="card day">${star(tot.kcal, t)}${t || d.items.length ? macroBars(tot, t) : ''}
       ${t ? `<button class="train ${d.train ? 'on' : ''}" data-a="train" aria-pressed="${d.train}">${ICON.dumb}<span><b>${d.train ? 'Jour de séance' : day === today() ? 'Séance aujourd\'hui ?' : 'Séance ce jour-là ?'}</b><em>${d.train ? 'Glucides augmentés pour l\'entraînement' : 'Touche pour augmenter les glucides'}</em></span></button>`
       : `<div class="ask"><p>Indique ta taille, ton poids et ton but : Mida calcule tes calories et tes protéines.</p><button class="btn" data-a="go-profile">Calculer mon objectif</button></div>`}</section>
-    ${Store.MEALS.map(mealCard).join('')}`;
+    ${mealsOf(day).map(mealCard).join('')}`;
 }
 
 /** Ajoute des éléments au jour affiché. */
@@ -58,7 +58,7 @@ function addItems(list, msg) {
 }
 function sameAsBefore(m) {
   const l = dayOf(dshift(day, -1)).items.filter(x => x.m === m).map(x => Object.assign({}, x, { id: uid() }));
-  if (l.length) addItems(l, `${MEALS[m]} repris de la veille`);
+  if (l.length) addItems(l, `${mealName(m)} repris de la veille`);
 }
 function removeItem(id) {
   const k = day, items = S.days[k].items, i = items.findIndex(x => x.id === id); if (i < 0) return;

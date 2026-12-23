@@ -73,7 +73,7 @@ window.MidaStore = (function () {
           const o = { t: e.t, items }; if (e.cook === true) o.cook = true; if (Number.isInteger(e.left) && e.left >= 0 && e.left < 7) o.left = e.left; if (e.done === true) o.done = true;
           if (items.length) meals[m] = o;
         });
-        return { train: d.train === true, meals };
+        return Object.assign({ train: d.train === true, meals }, d.fast === true ? { fast: true } : {});
       });
       if (days.some(Boolean)) weeks[k] = { days, got };
     });
@@ -95,6 +95,15 @@ window.MidaStore = (function () {
     return out;
   }
   const checks = x => (Array.isArray(x) ? x : []).filter(c => isObj(c) && DAY_RE.test(c.d) && nb(c.adj, -600, 600) != null).map(c => ({ d: c.d, adj: Math.round(nb(c.adj, -600, 600)) })).sort((a, b) => a.d < b.d ? -1 : 1).slice(-300);
+  /** Produit emballé, pour 100 g. Une valeur hors bornes est écartée. */
+  function product(x) {
+    if (!isObj(x) || !/^b-\d{8,14}$/.test(x.id)) return null;
+    const v = (n, hi) => typeof n === 'number' && n >= 0 && n <= hi ? Math.round(n * 100) / 100 : null, name = str(x.name, 120), kcal = v(x.kcal, 902);
+    if (!name || kcal == null) return null;
+    const srv = v(x.srv, 2000); return { id: x.id, name, kcal, p: v(x.p, 100), g: v(x.g, 100), l: v(x.l, 100), f: v(x.f, 100), srv: srv >= 1 ? srv : null };
+  }
+  const isDay = k => typeof k === 'string' && DAY_RE.test(k);
+  const fasts = x => (Array.isArray(x) ? x : []).filter(r => isObj(r) && isDay(r.from) && Number.isInteger(r.days) && r.days >= 1 && r.days <= 30).map(r => ({ from: r.from, days: r.days })).sort((a, b) => a.from < b.from ? -1 : 1).slice(-50);
   function sanitize(d, defaults) {
     const b = defaults(); if (!isObj(d)) return b;
     const p = isObj(d.profile) ? d.profile : {}, s = isObj(d.settings) ? d.settings : {}, m = isObj(d.meta) ? d.meta : {};
@@ -102,7 +111,7 @@ window.MidaStore = (function () {
     if (isObj(d.days)) Object.keys(d.days).filter(k => DAY_RE.test(k)).slice(0, 8000).forEach(k => {
       const x = d.days[k]; if (!isObj(x)) return;
       const items = (Array.isArray(x.items) ? x.items : []).slice(0, 200).map(item).filter(Boolean);
-      if (items.length || x.train === true || x.set === true) { days[k] = { train: x.train === true, items }; if (x.set === true) days[k].set = true; }
+      if (items.length || x.train === true || x.set === true || x.nofast === true) { days[k] = { train: x.train === true, items }; if (x.set === true) days[k].set = true; if (x.nofast === true) days[k].nofast = true; }
     });
     const year = new Date().getFullYear();
     return {
@@ -110,10 +119,11 @@ window.MidaStore = (function () {
       profile: { sex: oneOf(p.sex, ['m', 'f'], null), birth: nb(p.birth, year - 100, year - 12), height: nb(p.height, 120, 230), weight: nb(p.weight, 30, 300), activity: oneOf(p.activity, Object.keys(C.ACTIVITY), 'light'), sessions: Math.round(nb(p.sessions, 0, 7) ?? 3), goal: oneOf(p.goal, Object.keys(C.GOALS), 'recomp') },
       favs: [...new Set((Array.isArray(d.favs) ? d.favs : []).map(id).filter(Boolean))].slice(0, 500),
       recipes: [...new Map((Array.isArray(d.recipes) ? d.recipes : []).slice(0, 500).map(recipe).filter(Boolean).map(r => [r.id, r])).values()],
-      plan: plan(d.plan), weights: weights(d.weights), checks: checks(d.checks),
+      plan: plan(d.plan), weights: weights(d.weights), checks: checks(d.checks), fasts: fasts(d.fasts),
+      products: [...new Map((Array.isArray(d.products) ? d.products : []).slice(0, 1000).map(product).filter(Boolean).map(p => [p.id, p])).values()],
       settings: { haptics: s.haptics !== false, oil: oneOf(s.oil, Object.keys(C.LEVELS.h), 'normal'), sugar: oneOf(s.sugar, Object.keys(C.LEVELS.s), 'normal'), bread: oneOf(s.bread, ['d-khobz', 'd-khobz-complet', 'd-khobz-orge'], 'd-khobz'), khobz: Math.round(nb(s.khobz, 60, 1000) || 240) },
-      meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true, fonte: ts(m.fonte) },
+      meta: { createdAt: ts(m.createdAt) || Date.now(), lastExport: ts(m.lastExport), hideInstall: m.hideInstall === true, fonte: ts(m.fonte), hideRam: /^20\d\d$/.test(m.hideRam) ? String(m.hideRam) : null },
     };
   }
-  return { MEALS, load, save, sanitize };
+  return { MEALS, load, save, sanitize, product };
 })();

@@ -15,6 +15,13 @@ window.MidaCatalog = (function () {
   const dishes = window.MIDA_DISHES.map(d => Object.assign({}, d, C.dish(d, c => map.get(c)), { dish: true, group: 'Plat maison', key: norm(d.name), more: norm(d.alias) }));
   dishes.forEach(d => map.set(d.id, d));
   let all = [...dishes.filter(d => !d.hidden), ...foods], mine = [], khobz = 240;
+  let packs = [];
+  /** Produits scannés, pour 100 g. À charger avant les recettes, qui peuvent s'en servir. */
+  function setPacks(list) {
+    packs.forEach(p => map.delete(p.id));
+    packs = list.map(p => ({ ...p, pack: true, gr: -1, group: 'Produit scanné', key: norm(p.name), more: p.id.slice(2) }));
+    packs.forEach(p => map.set(p.id, p));
+  }
   /** Recettes de l'utilisateur. Un ingrédient disparu de la table est ignoré. */
   function setMine(list) {
     mine.forEach(m => map.delete(m.id));
@@ -24,7 +31,7 @@ window.MidaCatalog = (function () {
       return Object.assign(x, C.dish(x, c => map.get(c)));
     });
     mine.forEach(m => map.set(m.id, m));
-    all = [...mine, ...dishes.filter(d => !d.hidden), ...foods];
+    all = [...mine, ...packs, ...dishes.filter(d => !d.hidden), ...foods];
   }
 
   // poids moyens d'une portion courante, partie comestible ; la première règle qui convient gagne
@@ -55,7 +62,7 @@ window.MidaCatalog = (function () {
   const BY_GROUP = { 1: [['assiette', 250]], 2: [['portion', 150], ['cuillère à soupe', 25]], 4: [['portion', 120]], 6: [['verre', 200]], 7: [['portion', 30]], 8: [['boule', 50]], 9: [['cuillère à soupe', 12]] };
   /** Portions d'un aliment : [nom, grammes]. Les grammes sont toujours proposés en dernier. */
   function portions(x) {
-    const r = /^d-khobz/.test(x.id) ? [['quart de pain', khobz / 4], ['demi-pain', khobz / 2], ['pain entier', khobz]] : x.dish ? x.portions : (RULES.find(([re]) => re.test(x.key)) || [0, BY_GROUP[x.gr] || []])[1];
+    const r = /^d-khobz/.test(x.id) ? [['quart de pain', khobz / 4], ['demi-pain', khobz / 2], ['pain entier', khobz]] : x.dish ? x.portions : x.pack ? (x.srv ? [['portion', x.srv]] : []) : (RULES.find(([re]) => re.test(x.key)) || [0, BY_GROUP[x.gr] || []])[1];
     return [...r, ['g', 1]];
   }
 
@@ -74,7 +81,7 @@ window.MidaCatalog = (function () {
           if ((' ' + x.key + ' ').includes(' ' + w + ' ')) s += 6;
         }
         if (s < 0) continue;
-        out.push([s + (x.mine ? 30 : x.dish ? 12 : x.common ? 22 : /preemballe|poudre|surgele|deshydrate|\bcrue?s?$/.test(x.key) ? -8 : 0) + boost(x.id, x) - x.key.length / 8, x]);
+        out.push([s + (x.mine ? 30 : x.pack ? 24 : x.dish ? 12 : x.common ? 22 : /preemballe|poudre|surgele|deshydrate|\bcrue?s?$/.test(x.key) ? -8 : 0) + boost(x.id, x) - x.key.length / 8, x]);
       }
       return out.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name, 'fr')).slice(0, limit).map(a => a[1]);
     };
@@ -82,5 +89,5 @@ window.MidaCatalog = (function () {
     if (words.some(w => SYN[w])) { const more = run(words.flatMap(w => (SYN[w] || w).split(' '))); return [...new Set([...res, ...more])].slice(0, limit); }
     return res;
   }
-  return { COMMON, RAW, get all() { return all; }, get mine() { return mine; }, setMine, setKhobz: g => { khobz = g; }, tune: (x, o) => C.tune(x, o, c => map.get(c)), dishes: dishes.filter(d => !d.hidden), foods, groups, get: id => map.get(id) || null, portions, search, norm };
+  return { COMMON, RAW, get all() { return all; }, get mine() { return mine; }, get packs() { return packs; }, setMine, setPacks, setKhobz: g => { khobz = g; }, tune: (x, o) => C.tune(x, o, c => map.get(c)), dishes: dishes.filter(d => !d.hidden), foods, groups, get: id => map.get(id) || null, portions, search, norm };
 })();
