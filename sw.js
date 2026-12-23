@@ -2,12 +2,12 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.4.0-5a330ba8';
+const VERSION = 'mida-1.4.1-05ce2792';
 const FILES = {
-  'index.html': '1589d71922b7a310',
+  'index.html': '0a0e94ec077cc7e0',
   'app.css': 'a8d2f79330f807dd',
   'app/actions.js': 'dfb6a4aa781b9085',
-  'app/aliments.js': '84085f225a10194c',
+  'app/aliments.js': '5b511a12d9e4145a',
   'app/base.js': 'a49378763277ea9f',
   'app/feuilles.js': 'c001a2e4ddede554',
   'app/journal.js': '7544942810f0aba9',
@@ -19,7 +19,7 @@ const FILES = {
   'app/suivi.js': '93985a05be68f000',
   'barcode.js': '3ea290ef836fd1ea',
   'calc.js': 'a0f7b09c181817ab',
-  'catalog.js': '824a4ff5a70f6ca0',
+  'catalog.js': 'b85a91bf074c563f',
   'diag.js': '79088121bfea55c9',
   'dishes.js': '6b39782d428be392',
   'foods.js': '74e7f39abd28d92c',

@@ -80,3 +80,13 @@ test('après la saisie d\'un poids, le premier appui sur le bouton compte', asyn
   await page.fill('.sheet >> nth=-1 >> [data-f="c"]', '3'); await ok.click(); await pause(page);
   assert.equal(await page.evaluate(k => S.days[k].items[0].c, key()), 3); await done(o);
 });
+
+test('compléments : whey et créatine trouvées, notées en doses, sans fausser les calories', async () => {
+  const o = await open(browser, srv.url, { state: { profile: { sex: 'm', birth: 1990, height: 178, weight: 82, activity: 'light', sessions: 3, goal: 'recomp' } } }), p = o.page;
+  assert.deepEqual(await p.evaluate(() => ['whey isolate stevia', 'whey', 'protéine poudre', 'creatine', 'créatine monohydrate nature'].map(q => Cat.search(q)[0].id)), ['s-whey-iso', 's-whey-iso', 's-whey-iso', 's-creatine', 's-creatine']);
+  await p.click('.tab[data-tab="aliments"]'); await p.click('[data-k="g11"]'); assert.equal(await p.locator('.res .row').count(), 4); assert.equal(await p.evaluate(() => Cat.search('krc')[0].id), 's-whey-krc');
+  for (const id of ['s-whey-iso', 's-creatine']) { await p.click(`.res [data-id="${id}"]`); await p.click('.sheet >> nth=-1 >> [data-a="ok"]'); await p.waitForFunction(() => !document.querySelector('.sheet')); }
+  await p.evaluate(() => flush()); await p.reload(); await p.waitForSelector('body.ready');
+  assert.deepEqual(await p.evaluate(() => S.days[today()].items.map(x => [x.ref, x.q, Math.round(x.kcal), Math.round(x.p)])), [['s-whey-iso', 30, 113, 25], ['s-creatine', 3, 0, 0]]);
+  assert.deepEqual(o.errors, []); await o.ctx.close();
+});

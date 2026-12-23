@@ -11,7 +11,7 @@ function usage() {
   Object.keys(S.days).sort().slice(-60).forEach((k, i, all) => S.days[k].items.forEach(x => { if (x.ref) u.set(x.ref, (u.get(x.ref) || 0) + 1 + i / all.length); }));
   return u;
 }
-const FILTERS = [['tous', 'Tous'], ['mine', 'Mes recettes'], ['scan', 'Produits scannés'], ['plats', 'Plats marocains'], ['med', 'Méditerranée'], ['favoris', 'Favoris'], ['g2', 'Fruits et légumes'], ['g4', 'Viandes, œufs, poissons'], ['g5', 'Laitages'], ['g3', 'Céréales et pain'], ['g6', 'Boissons'], ['g7', 'Sucré']];
+const FILTERS = [['tous', 'Tous'], ['mine', 'Mes recettes'], ['scan', 'Produits scannés'], ['plats', 'Plats marocains'], ['med', 'Méditerranée'], ['favoris', 'Favoris'], ['g2', 'Fruits et légumes'], ['g4', 'Viandes, œufs, poissons'], ['g5', 'Laitages'], ['g3', 'Céréales et pain'], ['g6', 'Boissons'], ['g7', 'Sucré'], ['g11', 'Compléments']];
 const shelf = { q: '', f: 'tous' }; // recherche de l'onglet Aliments
 const KINDS = [['soupe', 'Soupes'], ['salade', 'Salades et légumes'], ['tajine', 'Tajines et plats mijotés'], ['couscous', 'Couscous et plats de fête'], ['legumineuse', 'Légumineuses et légumes cuits'], ['grillade', 'Grillades et poissons'], ['oeuf', 'Œufs'], ['plat', 'Assiettes et sandwichs'], ['pain', 'Pains'], ['galette', 'Galettes et beignets'], ['boisson', 'Boissons'], ['douceur', 'Douceurs']];
 const newRecipe = `<button class="btn wide nr" data-a="new-recipe">Créer une recette</button>`;
@@ -79,6 +79,7 @@ function foodSheet(id, o = {}) {
       ${level('h', 'Huile et beurre', OIL)}${level('s', 'Sucre', SWEET)}
       ${withBread ? `<div class="knob"><span>Avec du pain <em></em></span><div class="seg" role="group" aria-label="Avec du pain">${[[0, 'Sans'], [.25, '¼'], [.5, '½'], [1, 'Entier']].map(([v, l]) => `<button data-a="bread" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
       ${o.pick ? '' : `<div class="chips meals" role="group" aria-label="Repas">${[...new Set([...mealsOf(day), m])].map(k => [k, fasts(day) ? FASTING[k][1] : MEALS_S[k]]).map(([k, l]) => `<button class="chip" data-a="meal" data-m="${k}">${l}</button>`).join('')}</div>`}
+      ${x.supp && x.kcal ? '<p class="src">Valeurs moyennes : elles changent un peu selon la marque et le parfum. Scanne le code-barres de ton pot pour avoir les siennes.</p>' : ''}
       ${x.pack && !o.pick ? '<button class="btn soft wide" data-a="label">Corriger l\'étiquette</button>' : ''}
       ${x.dish ? `<details class="recipe"><summary>Ce qu'il y a dans cette quantité</summary><ul></ul><p>${x.mine ? 'Ta recette, pesée crue.' : 'Recette courante, pesée crue. Ta version peut différer.'}</p></details>${o.pick ? '' : `<button class="btn soft wide" data-a="${x.mine ? 'edit-r' : 'adapt'}">${x.mine ? 'Modifier la recette' : 'Adapter à ma façon'}</button>`}` : ''}`,
     { title: esc(x.name), right: `${o.pick ? '' : `<button class="fav ${S.favs.includes(id) ? 'on' : ''}" data-a="fav" aria-label="Favori" aria-pressed="${S.favs.includes(id)}">${ICON.heart}</button>`}<button class="x" data-a="close-sheet">Fermer</button>`,
