@@ -12,6 +12,8 @@ window.MIDA_DISHES = (function () {
     ['harira', 'Harira', 'hrira soupe ramadan', 'soupe', 2600, { boeuf: 200, tomate: 800, concentre: 60, oignon: 150, 20023: 100, persil: 20, coriandre: 20, poischiche: 200, lentille: 150, 9810: 60, farine: 70, huile: 30 }, [bol(250), louche]],
     ['bissara', 'Bissara', 'bessara feves puree', 'soupe', 1200, { 20518: 300, ail: 15, huile: 45, 11042: 3 }, [bol(250), louche]],
     ['loubia', 'Loubia (haricots blancs)', 'haricots loubya', 'legumineuse', 1100, { 20502: 700, tomate: 300, oignon: 120, concentre: 30, ail: 10, huile: 45, persil: 10 }, [assiette(250), louche]],
+    ['frites-patate-douce-four', 'Frites de patate douce au four', 'pomme de terre douce', 'legumineuse', 400, { 4101: 600, huile: 25 }, [['portion', 150], ['grande portion', 250]]],
+    ['frites-patate-douce', 'Frites de patate douce à la friteuse', 'pomme de terre douce frite', 'legumineuse', 360, { 4101: 600, tournesol: 45 }, [['portion', 150], ['grande portion', 250]]],
     ['aadess', 'Lentilles à la marocaine', 'aadess adess 3dess', 'legumineuse', 1100, { lentille: 750, tomate: 250, oignon: 120, concentre: 20, ail: 10, huile: 45, coriandre: 10 }, [assiette(250), louche]],
     ['chorba', 'Chorba aux légumes et vermicelles', 'soupe chaaria', 'soupe', 2000, { carotte: 250, courgette: 250, pdt: 200, tomate: 250, oignon: 100, 9810: 80, concentre: 30, huile: 35, coriandre: 10 }, [bol(250), louche]],
     ['hssoua', 'Hssoua d\'orge au lait', 'hsoua belboula tchicha soupe', 'soupe', 1300, { 9321: 130, lait: 500, huile: 15 }, [bol(250), louche]],

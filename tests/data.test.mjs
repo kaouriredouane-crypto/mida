@@ -36,6 +36,8 @@ test('recherche : mots de tous les jours, accents et noms marocains', () => {
   assert.ok(Cat.search('djaj').every(x => /poulet|rfissa|paella/i.test(x.name)));
   assert.equal(Cat.search('oeuf')[0].name, Cat.search('œuf')[0].name);
   assert.equal(Cat.search('xqzw').length, 0);
+  for (const q of ['patate douce', 'pomme de terre douce', 'batata hlouwa']) { const l = Cat.search(q).slice(0, 6).map(x => x.id); for (const id of ['4102', '4101', 'd-frites-patate-douce-four', 'd-frites-patate-douce']) assert.ok(l.includes(id), `${q} : ${id} dans ${l}`); }
+  assert.equal(first('patate douce'), 'Patate douce cuite'); assert.equal(Cat.portions(Cat.get('4102'))[0][1], 150); assert.ok(!/douce/.test(first('pomme de terre'))); assert.ok(!/douce/.test(first('frites')));
 });
 
 test('objectif : calcul, jours de séance et garde-fous', () => {
