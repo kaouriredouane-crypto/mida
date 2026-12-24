@@ -25,7 +25,7 @@ test('ce qui se dose finement se règle au gramme', async () => {
 
 test('champs : aucun clavier avant la règle, valeur rendue, Échap sans effet, clavier', async () => {
   const [o, p] = await start({ profile: { ...profile, height: null } }); await p.click('.tab[data-tab="profil"]');
-  const typed = await p.evaluate(() => { quickSheet('midi'); recipeSheet(); weighSheet(); labelSheet('3017620422003', () => { }); return [...document.querySelectorAll('input:not([type=file]):not([type=search]):not([type=date])')].filter(i => !i.readOnly && !i.closest('.rg')).map(i => i.dataset.k); });
+  const typed = await p.evaluate(() => { quickSheet('midi'); recipeSheet(); weighSheet(); labelSheet('3017620422003', () => { }); return [...document.querySelectorAll('input:not([type=file]):not([type=search]):not([type=date]):not([type=checkbox])')].filter(i => !i.readOnly && !i.closest('.rg')).map(i => i.dataset.k); });
   assert.deepEqual(typed.sort(), ['n', 'name', 'name']); await p.evaluate(() => { while (stack.length) closeSheet(); }); await p.waitForTimeout(400);
   await p.click('[data-k="height"]'); assert.equal(await p.inputValue('.rg-in'), '175'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => S.profile.height), null);
   await p.click('.ln:has([data-k="height"]) span >> nth=0'); await drag(p, 11 * 3); await p.click(T + '[data-a="n-ok"]'); assert.equal(await p.evaluate(() => S.profile.height), 178); assert.equal(await p.inputValue('[data-k="height"]'), '178'); await p.waitForTimeout(400);
