@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { serve, launch, open, BROWSER } from './helpers.mjs';
+import { serve, launch, open, BROWSER, rule } from './helpers.mjs';
 
 const window = {}, ctx = vm.createContext({ window });
 for (const f of ['foods.js', 'dishes.js', 'calc.js', 'catalog.js', 'planner.js', 'barcode.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx);
@@ -74,7 +74,7 @@ test('produit : code tapé, une seule requête, puis hors ligne, au journal et e
   assert.deepEqual(await p.evaluate(() => { const x = S.days[today()].items[0]; return [x.n, x.ref, x.m, x.q, Math.round(x.kcal)]; }), ['Pâte à tartiner, Marque', 'b-' + CODE, 'gouter', 15, 81]);
   assert.equal(urls.length, 1); assert.match(urls[0], new RegExp(`/product/${CODE}\\.json\\?fields=[a-z_,]+$`));
   await p.click('.sheet [data-a="scan"]'); await type(CODE); await p.waitForSelector('.sheet >> nth=-1 >> [data-a="label"]'); assert.equal(urls.length, 1, 'déjà connu : aucune requête');
-  await p.click('.sheet >> nth=-1 >> [data-a="label"]'); await p.fill('[data-k="kcal"]', '500'); await p.click('.sheet >> nth=-1 >> [data-a="ok"]'); assert.equal(await p.evaluate(() => S.products[0].kcal), 500);
+  await p.click('.sheet >> nth=-1 >> [data-a="label"]'); await rule(p, '[data-k="kcal"]', '500'); await p.click('.sheet >> nth=-1 >> [data-a="ok"]'); assert.equal(await p.evaluate(() => S.products[0].kcal), 500);
   await p.evaluate(() => flush()); await p.reload(); await p.waitForSelector('body.ready'); assert.equal(await p.evaluate(() => Cat.search('tartiner')[0].id), 'b-' + CODE);
   assert.deepEqual(o.errors, []); await o.ctx.close();
 });
@@ -82,8 +82,8 @@ test('produit : code tapé, une seule requête, puis hors ligne, au journal et e
 test('produit inconnu, réseau absent, fiche piégée ou incomplète', async () => {
   const run = async reply => { const o = await open(b, srv.url, { state: { profile } }); await off(o, reply); await o.page.evaluate(c => { openCode(c, id => { window.got = id; }); }, CODE); return o; };
   let o = await run({ status: 404, body: { status: 0 } }); await o.page.waitForSelector('.sheet .form'); assert.match(await o.page.textContent('.sheet .muted'), /pas dans la base/);
-  await o.page.fill('[data-k="name"]', 'Biscuits'); await o.page.click('[data-a="ok"]'); assert.match(await o.page.textContent('.err'), /calories/); await o.page.fill('[data-k="kcal"]', '450'); await o.page.fill('[data-k="g"]', '120'); await o.page.click('[data-a="ok"]'); assert.match(await o.page.textContent('.err'), /100 g/);
-  await o.page.fill('[data-k="g"]', '60'); await o.page.click('[data-a="ok"]'); assert.equal(await o.page.evaluate(() => window.got), 'b-' + CODE); await o.ctx.close();
+  await o.page.fill('[data-k="name"]', 'Biscuits'); await o.page.click('[data-a="ok"]'); assert.match(await o.page.textContent('.err'), /calories/); await rule(o.page, '[data-k="kcal"]', '450'); await rule(o.page, '[data-k="g"]', '60'); await rule(o.page, '[data-k="p"]', '50'); await o.page.click('[data-a="ok"]'); assert.match(await o.page.textContent('.err'), /100 g/);
+  await rule(o.page, '[data-k="p"]', ''); await o.page.click('[data-a="ok"]'); assert.equal(await o.page.evaluate(() => S.products[0].p), null); assert.equal(await o.page.evaluate(() => window.got), 'b-' + CODE); await o.ctx.close();
   o = await run(null); await o.page.waitForSelector('.sheet .form'); assert.match(await o.page.textContent('.sheet .muted'), /Internet/); await o.ctx.close();
   o = await run({ body: { status: 1, product: { product_name: 'Sans calories', nutriments: {} } } }); await o.page.waitForSelector('.sheet .form'); assert.equal(await o.page.inputValue('[data-k="name"]'), 'Sans calories'); await o.ctx.close();
   const x = '<img src=x onerror=alert(1)>'; o = await run({ body: { status: 1, product: { product_name: x, brands: [x], serving_quantity: x, nutriments: { energy_100g: 1000, proteins_100g: 1e9, fat_100g: x } } } });

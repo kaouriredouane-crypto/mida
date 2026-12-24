@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { serve, launch, open } from './helpers.mjs';
+import { serve, launch, open, rule } from './helpers.mjs';
 
 let srv, browser;
 before(async () => { srv = await serve(); browser = await launch(); });
@@ -15,11 +15,11 @@ test('première ouverture : profil, objectif, puis repas noté et gardé après 
   const o = await open(browser, srv.url), { page } = o, out = [];
   page.on('request', r => { if (!r.url().startsWith(srv.url)) out.push(r.url()); });
   await page.click('[data-a="go-profile"]'); await page.click('[data-k="sex"][data-v="m"]');
-  for (const [k, v] of [['birth', '1990'], ['height', '178'], ['weight', '82,5']]) await page.fill(`[data-k="${k}"]`, v);
+  for (const [k, v] of [['birth', '1990'], ['height', '178'], ['weight', '82,5']]) await rule(page, `[data-k="${k}"]`, v);
   assert.match(await page.textContent('#goal'), /165 g de protéines/);
   await page.click('.tab[data-tab="journal"]');
   await page.click('[data-a="add"][data-m="midi"]'); await page.fill('.sheet [data-f="q"]', 'tajine kefta'); await page.click('.sheet .res [data-a="food"]');
-  await page.click('.sheet [data-a="more"]'); assert.equal(await page.inputValue('.sheet [data-f="c"]'), '1,5');
+  await page.click('.sheet .rg-b[data-d="1"]'); assert.equal(await page.inputValue('.sheet [data-f="c"]'), '1,25'); await page.click('.sheet .rg-b[data-d="1"]'); assert.equal(await page.inputValue('.sheet [data-f="c"]'), '1,5');
   await page.click('.sheet [data-a="ok"]'); await page.waitForTimeout(400); await page.click('.sheet .x');
   assert.match(await page.textContent('.row'), /Tajine de kefta aux œufs1,5 assiette · 450 g/);
   const before = await star(page); await page.waitForTimeout(400); await page.reload(); await page.waitForSelector('body.ready');
@@ -31,7 +31,7 @@ test('modifier, déplacer, retirer, annuler ; ajout rapide', async () => {
   const o = await open(browser, srv.url, { state: { profile } }), { page } = o;
   await page.click('[data-a="add"][data-m="matin"]'); await page.click('.sheet [data-a="quick"]');
   await page.click('.sheet >> nth=1 >> [data-a="ok"]'); assert.match(await page.textContent('.err'), /calories/);
-  await page.fill('[data-k="n"]', 'Sandwich <b>'); await page.fill('[data-k="kcal"]', '450'); await page.fill('.form [data-k="p"]', '22,5');
+  await page.fill('[data-k="n"]', 'Sandwich <b>'); await rule(page, '[data-k="kcal"]', '450'); await rule(page, '.form [data-k="p"]', '22,5');
   await page.click('.sheet >> nth=1 >> [data-a="ok"]'); await page.waitForTimeout(400);
   await page.fill('.sheet [data-f="q"]', 'oeuf dur'); await page.click('.sheet .res [data-a="food"]'); await page.click('.sheet [data-a="ok"]'); await page.waitForTimeout(400); await page.click('.sheet .x'); await page.waitForTimeout(400);
   assert.match(await star(page), /^524 kcal/);

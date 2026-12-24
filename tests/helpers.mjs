@@ -36,3 +36,11 @@ export async function open(browser, url, { state, init, sw = 'block', path = '',
   await page.waitForSelector('body.ready');
   return { page, ctx, errors };
 }
+
+const TOP = '.sheet >> nth=-1 >> ';
+/** Règle un champ : l'ouvre, tape la valeur sur la règle et valide ; une valeur vide choisit « Laisser vide ». */
+export async function rule(page, field, v) {
+  const n = await page.locator('.sheet').count(); await page.click(field); await page.waitForSelector(TOP + '[data-a="n-ok"]');
+  if (v === '') await page.click(TOP + '[data-a="n-none"]'); else { await page.fill(TOP + '.rg-in', v); await page.click(TOP + '[data-a="n-ok"]'); }
+  await page.waitForFunction(k => document.querySelectorAll('.sheet').length <= k, n);
+}

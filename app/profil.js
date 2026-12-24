@@ -14,7 +14,7 @@ function goalCard() {
     <details><summary>D'où viennent ces chiffres ?</summary><p>Ton corps au repos dépense environ ${f0(t.bmr)} kcal (formule de Mifflin-St Jeor), et environ ${f0(t.tdee)} avec ton activité. ${t.pct ? `L'objectif applique ${t.pct < 0 ? 'un déficit' : 'un surplus'} de ${Math.abs(t.pct * 100)} %.` : 'L\'objectif reste à ce niveau.'} C'est un point de départ, juste à 10 % près pour la plupart des gens. ${adjAt(today()) ? `Tes bilans l'ont corrigé de ${adjAt(today()) > 0 ? '+' : '−'}${f0(Math.abs(adjAt(today())))} kcal de dépense.` : 'Tous les quinze jours, le bilan du suivi propose de l\'ajuster à ton poids réel.'}</p></details></div>`;
 }
 function viewProfile() {
-  const p = S.profile, inp = (k, l, u, ph) => `<label class="ln"><span>${l}</span><span><input data-f="pf" data-k="${k}" inputmode="decimal" placeholder="${ph}" value="${p[k] == null ? '' : String(p[k]).replace('.', ',')}" maxlength="5"><i>${u}</i></span></label>`;
+  const p = S.profile, inp = (k, l, u, ph) => `<label class="ln"><span>${l}</span><span><input data-f="pf" data-k="${k}" ${ruled(k)} placeholder="${ph}" value="${p[k] == null ? '' : String(p[k]).replace('.', ',')}" maxlength="5"><i>${u}</i></span></label>`;
   return `<header class="head"><h1>Profil</h1></header><div id="goal">${goalCard()}</div>
     <section class="card form2"><div class="ln"><span>Sexe</span>${seg('sex', [['f', 'Femme'], ['m', 'Homme']], p.sex)}</div>
       ${inp('birth', 'Année de naissance', '', '1990')}${inp('height', 'Taille', 'cm', '175')}${lastKg() == null ? inp('weight', 'Poids', 'kg', '78') : `<button class="ln wt" data-a="weigh"><span>Poids</span><em>${f1(p.weight)} kg, selon ta tendance</em></button>`}</section>
@@ -25,7 +25,7 @@ function viewProfile() {
       <div><span>Huile et beurre</span>${seg('oil', Object.entries(OIL), S.settings.oil)}</div>
       <div><span>Sucre dans le thé et les jus</span>${seg('sugar', Object.entries(SWEET), S.settings.sugar)}</div>
       <div><span>Ton pain habituel</span>${seg('bread', [['d-khobz', 'Blanc'], ['d-khobz-complet', 'Complet'], ['d-khobz-orge', 'Orge']], S.settings.bread)}</div>
-      <label class="ln"><span>Poids d'un pain rond entier</span><span><input data-f="khobz" inputmode="numeric" maxlength="4" value="${S.settings.khobz}"><i>g</i></span></label></section>
+      <label class="ln"><span>Poids d'un pain rond entier</span><span><input data-f="khobz" ${ruled('khobz')} value="${S.settings.khobz}"><i>g</i></span></label></section>
     ${ramadanCard()}
     <p class="src">Mida donne des repères, pas un avis médical. En cas de grossesse, de diabète, de maladie ou de traitement, parles-en d'abord à un professionnel de santé.</p>
     <h3>Tes données</h3><section class="card menu"><p>Tout reste sur ce téléphone. ${S.meta.lastExport ? `Dernière sauvegarde le ${DL.format(new Date(S.meta.lastExport))}.` : 'Aucune sauvegarde pour l\'instant.'}</p>
