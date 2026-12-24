@@ -107,20 +107,23 @@ function kcalCard() {
 /* ---------------- Saisie ---------------- */
 function weighSheet(k0) {
   const ref = lastKg(), edit = k0 && S.weights[k0];
-  const s = openSheet(`<div class="wform"><div class="wkg"><button data-a="w-" aria-label="Moins 100 g">${ICON.minus}</button><label><input id="w-kg" inputmode="decimal" maxlength="5" aria-label="Poids en kg" placeholder="${ref ? f1(ref.kg) : '78'}" value="${edit && edit.kg != null ? f1(edit.kg) : ''}"><i>kg</i></label><button data-a="w+" aria-label="Plus 100 g">${ICON.plus}</button></div>
+  // une mesure sans poids reste possible : seul le tour de taille est alors gardé
+  let withKg = !edit || edit.kg != null, kg = edit && edit.kg != null ? edit.kg : ref ? ref.kg : S.profile.weight || 75;
+  const s = openSheet(`<div class="wform"><div class="card rgc" id="w-rule"></div>
       <p class="hint" id="w-hint" aria-live="polite"></p>
-      <div class="card"><label class="ln"><span>Jour</span><input id="w-day" type="date" max="${today()}" value="${k0 || today()}"></label><label class="ln"><span>Tour de taille</span><span><input id="w-waist" inputmode="decimal" maxlength="5" placeholder="–" value="${edit && edit.waist != null ? f1(edit.waist) : ''}"><i>cm</i></span></label></div>
+      <div class="card"><label class="ln"><span>Jour</span><input id="w-day" type="date" max="${today()}" value="${k0 || today()}"></label><label class="ln"><span>Tour de taille</span><span><input id="w-waist" ${ruled('waist')} placeholder="–" value="${edit && edit.waist != null ? f1(edit.waist) : ''}"><i>cm</i></span></label></div><button class="link" data-a="w-only"></button>
       <p class="src">Le tour de taille est facultatif, une fois toutes les deux semaines suffit. S'il baisse alors que ton poids stagne, tu perds du gras et tu prends du muscle.</p></div>`,
     { title: edit ? 'Corriger la mesure' : 'Me peser', foot: `<button class="btn btn-block" data-a="w-ok">Enregistrer</button>${edit ? '<button class="btn btn-ghost btn-block" data-a="w-del">Supprimer cette mesure</button>' : ''}` });
-  const kg = $('#w-kg', s.el), waist = $('#w-waist', s.el), dayI = $('#w-day', s.el), hint = $('#w-hint', s.el);
-  const check = () => { const v = num(kg.value), far = v != null && v >= 30 && ref && Math.abs(v - ref.t) > ref.t * .05; hint.textContent = far ? `${f1(Math.abs(v - ref.t))} kg d'écart avec ta tendance : vérifie le chiffre.` : ''; };
-  kg.addEventListener('input', check); if (!edit) setTimeout(() => kg.focus(), 350);
+  const waist = $('#w-waist', s.el), dayI = $('#w-day', s.el), hint = $('#w-hint', s.el);
+  const check = () => { const v = kg, far = withKg && ref && Math.abs(v - ref.t) > ref.t * .05; hint.textContent = far ? `${f1(Math.abs(v - ref.t))} kg d'écart avec ta tendance : vérifie le chiffre.` : ''; };
+  const rul = rulerIn($('#w-rule', s.el), 'weight', kg, v => { kg = v; check(); }), only = $('[data-a="w-only"]', s.el); rul.input.id = 'w-kg';
+  const mode = () => { $('#w-rule', s.el).hidden = !withKg; only.textContent = withKg ? 'Noter seulement le tour de taille' : 'Noter aussi le poids'; if (withKg) rul.align(); check(); }; mode();
   s.onAction = a => {
-    if (a === 'w-' || a === 'w+') { const v = num(kg.value) ?? (ref ? ref.kg : S.profile.weight || 70); kg.value = f1(Math.min(300, Math.max(30, v + (a === 'w+' ? .1 : -.1)))); haptic('light'); check(); return true; }
+    if (a === 'w-only') { withKg = !withKg; mode(); return true; }
     if (a === 'w-del') { const old = { ...S.weights }; delete S.weights[k0]; saved(old, 'Mesure supprimée', s); return true; }
     if (a !== 'w-ok') return false;
-    const v = num(kg.value), w = num(waist.value), k = dayI.value;
-    const bad = (kg.value.trim() && !(v >= 30 && v <= 300)) ? 'Poids attendu entre 30 et 300 kg' : (waist.value.trim() && !(w >= 40 && w <= 200)) ? 'Tour de taille attendu entre 40 et 200 cm' : !/^20\d\d-\d\d-\d\d$/.test(k) || k > today() ? 'Choisis un jour passé ou aujourd\'hui' : v == null && w == null ? 'Indique ton poids' : '';
+    const v = withKg ? kg : null, w = num(waist.value), k = dayI.value;
+    const bad = (withKg && !(v > 30 && v < 300)) ? 'Poids attendu entre 30 et 300 kg' : (waist.value.trim() && !(w >= 40 && w <= 200)) ? 'Tour de taille attendu entre 40 et 200 cm' : !/^20\d\d-\d\d-\d\d$/.test(k) || k > today() ? 'Choisis un jour passé ou aujourd\'hui' : v == null && w == null ? 'Indique ton tour de taille' : '';
     if (bad) { hint.textContent = bad; haptic('warn'); return true; }
     const old = { ...S.weights }, e = k0 === k || !S.weights[k] ? {} : { ...S.weights[k] }; delete e.src;
     if (k0 && k0 !== k) delete S.weights[k0];

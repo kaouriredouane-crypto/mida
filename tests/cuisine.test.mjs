@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { serve, launch, open } from './helpers.mjs';
+import { serve, launch, open, rule } from './helpers.mjs';
 
 let srv, browser;
 before(async () => { srv = await serve(); browser = await launch(); });
@@ -30,7 +30,7 @@ test('habitudes du profil : appliquées aux plats, au thé et au pain', async ()
   const read = () => page.evaluate(() => ['d-tajine-poulet-legumes', 'd-the-menthe', 'd-msemen'].map(i => Cat.tune(Cat.get(i), habits()).kcal));
   const a = await read(); await page.click('.tab[data-tab="profil"]');
   await page.click('[data-k="oil"][data-v="fort"]'); await page.click('[data-k="sugar"][data-v="sans"]'); await page.click('[data-k="bread"][data-v="d-khobz-orge"]');
-  await page.fill('[data-f="khobz"]', '20'); assert.equal(await page.getAttribute('[data-f="khobz"]', 'aria-invalid'), 'true'); await page.fill('[data-f="khobz"]', '300');
+  await rule(page, '[data-f="khobz"]', '20'); assert.equal(await page.evaluate(() => S.settings.khobz), 60, 'borne basse'); await rule(page, '[data-f="khobz"]', '300');
   const b = await read(); assert.ok(b[0] > a[0] && b[1] <= 5.1 && b[2] === a[2], JSON.stringify([a, b]));
   await pause(page); await page.reload(); await page.waitForSelector('body.ready'); await page.click('.tab[data-tab="journal"]');
   await pick(page, 'harira'); await page.click('[data-a="bread"][data-v="0.25"]'); await page.click('.sheet >> nth=-1 >> [data-a="ok"]'); await pause(page);
@@ -42,7 +42,7 @@ test('recette personnelle : créée, notée, modifiée, supprimée sans toucher 
   const o = await open(browser, srv.url, { state: { profile } }), { page } = o, last = '.sheet >> nth=-1 >> ';
   await page.click('.tab[data-tab="aliments"]'); await page.click('[data-a="filter"][data-k="mine"]'); await page.click('[data-a="new-recipe"]');
   await page.click(last + '[data-a="ok"]'); assert.match(await page.textContent('.err'), /nom/);
-  await page.fill('[data-k="name"]', 'Poulet <i>riz'); await page.fill('[data-k="servings"]', '2');
+  await page.fill('[data-k="name"]', 'Poulet <i>riz'); await rule(page, '[data-k="servings"]', '2');
   const add = async (q, g) => { await page.click('[data-a="ing"]'); await page.fill(last + '[data-f="q"]', q); await page.click(last + '.res [data-a="food"] >> nth=0'); assert.equal(await page.inputValue(last + '[data-f="c"]'), '100'); await page.fill(last + '[data-f="c"]', g); assert.equal(await page.locator(last + '[data-a="meal"]').count(), 0); await page.click(last + '[data-a="ok"]'); await pause(page); };
   await add('riz blanc cuit', '400'); await add("huile d'olive", '20'); await page.click('[data-a="ing"]'); await page.fill(last + '[data-f="q"]', 'oignon'); assert.equal(await page.locator(last + '.res .row b').first().textContent(), 'Oignon cru'); await page.keyboard.press('Escape'); await pause(page); assert.equal(await page.locator('.pt').count(), 2);
   const per = await kcal(page); assert.ok(per > 300 && per < 420, per);
@@ -50,7 +50,7 @@ test('recette personnelle : créée, notée, modifiée, supprimée sans toucher 
   await page.click('.tab[data-tab="journal"]'); await pick(page, 'poulet <i>riz'); assert.equal(await kcal(page), per); await page.click(last + '[data-a="ok"]'); await pause(page); await page.click('.sheet .x'); await pause(page);
   await page.reload(); await page.waitForSelector('body.ready');
   await page.click('.tab[data-tab="aliments"]'); await page.click('[data-a="filter"][data-k="mine"]'); await page.click('.res .row'); await page.click('.recipe summary'); await page.click('[data-a="edit-r"]'); await pause(page);
-  await page.fill('.pt input >> nth=1', '60'); await page.click(last + '[data-a="ok"]'); await pause(page);
+  await rule(page, '.pt input >> nth=1', '60'); await page.click(last + '[data-a="ok"]'); await pause(page);
   assert.ok(await page.evaluate(() => Cat.mine[0].kcal * Cat.mine[0].weight / 200) > per + 150);
   await page.click('.res .row'); await page.click('.recipe summary'); await page.click('[data-a="edit-r"]'); await pause(page); await page.click(last + '[data-a="del"]'); await pause(page);
   assert.equal(await page.evaluate(() => S.recipes.length), 0); await page.click('[data-a="undo"]'); assert.equal(await page.evaluate(() => S.recipes.length + Cat.mine.length), 2);

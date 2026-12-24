@@ -6,7 +6,7 @@ function recipeSheet(r, base) {
   const d = r ? JSON.parse(JSON.stringify(r)) : base ? { name: `${base.name}, ma recette`, parts: base.parts.map(p => [p[0], Math.round(p[1])]).filter(p => p[1] > 0), servings: Math.max(1, Math.round(base.weight / base.portions[0][1] * 2) / 2), weight: Math.round(base.weight) } : { name: '', parts: [], servings: 4, weight: null };
   const s = openSheet(`<div class="form rc"><label class="full"><span>Nom</span><input data-k="name" maxlength="80" placeholder="Tajine de maman" value="${esc(d.name)}"></label></div>
       <h3>Ingrédients, pesés crus</h3><div class="card list parts"></div><button class="same quick" data-a="ing">${ICON.plus}<span>Ajouter un ingrédient</span></button>
-      <div class="form two"><label><span>Nombre de parts</span><input data-k="servings" inputmode="decimal" maxlength="3" value="${f1(d.servings)}"></label><label><span>Poids cuit (g), facultatif</span><input data-k="weight" inputmode="decimal" maxlength="6" placeholder="si tu l'as pesé" value="${d.weight || ''}"></label></div>
+      <div class="form two"><label><span>Nombre de parts</span><input data-k="servings" ${ruled('servings')} value="${f1(d.servings)}"></label><label><span>Poids cuit (g), facultatif</span><input data-k="weight" ${ruled('cooked')} placeholder="si tu l'as pesé" value="${d.weight || ''}"></label></div>
       <p class="src">Le poids cuit sert seulement si tu notes ce plat en grammes. Par part, le calcul est juste sans lui.</p><div class="fact"></div><p class="err" role="alert"></p>`,
     { title: r ? 'Modifier la recette' : 'Nouvelle recette', full: true, foot: `<button class="btn wide" data-a="ok">Enregistrer la recette</button>${r ? '<button class="btn wide danger" data-a="del">Supprimer la recette</button>' : ''}` });
   const read = () => { const v = k => $(`[data-k="${k}"]`, s.el).value; d.name = v('name').trim(); d.servings = Math.min(100, Math.max(1, num(v('servings')) || 1)); d.weight = num(v('weight')) > 0 ? Math.min(100000, num(v('weight'))) : null; };
@@ -16,7 +16,7 @@ function recipeSheet(r, base) {
   };
   const draw = () => {
     d.parts = d.parts.filter(p => Cat.get(p[0]));
-    $('.parts', s.el).innerHTML = d.parts.map(([c, g], i) => { const x = Cat.get(c); return `<div class="pt"><span>${esc(x.name)}</span><label><input data-i="${i}" inputmode="decimal" maxlength="6" value="${f1(g).replace(/\s/g, '')}" aria-label="Grammes de ${esc(x.name)}"><i>g</i></label><button data-a="rm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">${ICON.trash}</button></div>`; }).join('') || '<p class="none">Ajoute les ingrédients un par un. N\'oublie pas l\'huile.</p>';
+    $('.parts', s.el).innerHTML = d.parts.map(([c, g], i) => { const x = Cat.get(c); return `<div class="pt"><span>${esc(x.name)}</span><label><input data-i="${i}" ${ruled('grams', x.name)} value="${f1(g).replace(/\s/g, '')}" aria-label="Grammes de ${esc(x.name)}"><i>g</i></label><button data-a="rm" data-i="${i}" aria-label="Retirer ${esc(x.name)}">${ICON.trash}</button></div>`; }).join('') || '<p class="none">Ajoute les ingrédients un par un. N\'oublie pas l\'huile.</p>';
     facts();
   };
   s.el.addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) { const g = num(e.target.value); d.parts[i][1] = g > 0 ? Math.min(20000, g) : 0; } facts(); });

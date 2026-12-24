@@ -26,3 +26,4 @@ Validée le 22 décembre 2026. Statut : **les cinq lots sont faits**.
 - Whey aux menus (1.5.0) : une dose au goûter des jours de séance, ou au ftour à la place du fromage blanc. Réglable. Le pot scanné remplace les valeurs moyennes.
 - Menus sans sucre par défaut (1.5.0) : ni sucre, ni miel, ni pâtisserie, ni fruit sec, thé non sucré. Les fruits frais restent. Réglable.
 - Couscous (1.5.0) : jamais par défaut ; au choix le vendredi ou parfois.
+- Règle graduée (1.6.0), reprise de Fonte, pour tous les nombres sauf les chiffres d'un code-barres. Toucher le nombre permet encore de le taper.

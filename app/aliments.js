@@ -74,7 +74,7 @@ function foodSheet(id, o = {}) {
   const grams = () => c * P[u][1];
   const s = openSheet(`<p class="sub">${esc(kindOf(x))}${x.full && x.full !== x.name ? ` · ${esc(x.full)}` : ''}</p>
       <div class="chips units">${P.map(([n, g], i) => `<button class="chip" data-a="unit" data-i="${i}">${n === 'g' ? 'Grammes' : `${esc(cap(n))} <i>${f0(g)} g</i>`}</button>`).join('')}</div>
-      <div class="step"><button data-a="less" aria-label="Moins">${ICON.minus}</button><label><input data-f="c" inputmode="decimal" aria-label="Quantité"><span></span></label><button data-a="more" aria-label="Plus">${ICON.plus}</button></div>
+      <div class="card rgc qty"></div>
       <div class="fact"></div>
       ${level('h', 'Huile et beurre', OIL)}${level('s', 'Sucre', SWEET)}
       ${withBread ? `<div class="knob"><span>Avec du pain <em></em></span><div class="seg" role="group" aria-label="Avec du pain">${[[0, 'Sans'], [.25, '¼'], [.5, '½'], [1, 'Entier']].map(([v, l]) => `<button data-a="bread" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
@@ -84,14 +84,20 @@ function foodSheet(id, o = {}) {
       ${x.dish ? `<details class="recipe"><summary>Ce qu'il y a dans cette quantité</summary><ul></ul><p>${x.mine ? 'Ta recette, pesée crue.' : 'Recette courante, pesée crue. Ta version peut différer.'}</p></details>${o.pick ? '' : `<button class="btn soft wide" data-a="${x.mine ? 'edit-r' : 'adapt'}">${x.mine ? 'Modifier la recette' : 'Adapter à ma façon'}</button>`}` : ''}`,
     { title: esc(x.name), right: `${o.pick ? '' : `<button class="fav ${S.favs.includes(id) ? 'on' : ''}" data-a="fav" aria-label="Favori" aria-pressed="${S.favs.includes(id)}">${ICON.heart}</button>`}<button class="x" data-a="close-sheet">Fermer</button>`,
       foot: `<button class="btn wide" data-a="ok"></button>${it ? '<button class="btn wide danger" data-a="del">Retirer du journal</button>' : ''}` });
-  const inp = $('[data-f="c"]', s.el);
-  const draw = typing => {
+  // règle : au gramme pour ce qui se dose finement, par quart pour un plat, par demi pour le reste
+  let rul = null;
+  const fine = P.some(p => p[0] !== 'g' && p[1] <= 20);
+  const setRule = () => {
+    const g = P[u][0] === 'g', pain = /^d-khobz/.test(x.id);
+    rul = rulerIn($('.qty', s.el), 'grams', c, v => { c = v; draw(); }, g ? { label: 'Quantité', step: fine ? 1 : 5, max: Math.max(fine ? 150 : 600, Math.ceil(c * 1.5 / 50) * 50), limit: 5000 } : { label: 'Quantité', unit: '', step: x.dish && !pain ? .25 : .5, major: x.dish && !pain ? 4 : 2, gap: x.dish && !pain ? 17 : 26, max: 10, limit: 50 });
+    rul.input.dataset.f = 'c'; $('.qty .rg-v', s.el).insertAdjacentHTML('beforeend', '<small></small>');
+  };
+  const draw = () => {
     const g = grams(), v = Calc.scale(x, g);
     $$('[data-a="lv"]', s.el).forEach(b => { const on = b.dataset.v === lv[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('[data-a="bread"]', s.el).forEach(b => { const on = +b.dataset.v === bread; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (withBread) $('.knob em', $('[data-a="bread"]', s.el).closest('.knob')).textContent = bread ? `+ ${f0(Calc.scale(Cat.get(S.settings.bread), bread * S.settings.khobz).kcal)} kcal` : '';
-    if (!typing) inp.value = f1(c).replace(/\s/g, '');
-    $('.step span', s.el).textContent = P[u][0] === 'g' ? 'grammes' : `${P[u][0]} · ${f0(g)} g`;
+    $('.qty small', s.el).textContent = P[u][0] === 'g' ? 'grammes' : `${P[u][0]} · ${f0(g)} g`;
     $$('.units .chip', s.el).forEach((b, i) => { b.classList.toggle('on', i === u); b.setAttribute('aria-pressed', i === u); });
     $$('.meals .chip', s.el).forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); });
     $('.fact', s.el).innerHTML = `<div class="kc"><b class="num">${f0(v.kcal)}</b><span>kcal</span></div>${MACROS.map(([k, l]) => `<div class="${k}"><b class="num">${f1(v[k])} g</b><span>${l}</span></div>`).join('')}<div><b class="num">${v.f == null ? '–' : f1(v.f) + ' g'}</b><span>Fibres</span></div>`;
@@ -100,14 +106,8 @@ function foodSheet(id, o = {}) {
     // Safari annule l'appui en cours si le texte du bouton est réécrit, même à l'identique
     if (ok.textContent !== label) ok.textContent = label;
   };
-  inp.addEventListener('input', () => { const n = num(inp.value); c = n == null ? 0 : Math.max(0, Math.min(P[u][0] === 'g' ? 5000 : 50, n)); draw(true); });
-  inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
-  inp.addEventListener('blur', () => draw());
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
   s.onAction = (a, el) => {
-    const g = P[u][0] === 'g', st = g ? 10 : .5;
-    if (a === 'unit') { const q = grams(); u = +el.dataset.i; c = P[u][0] === 'g' ? Math.max(1, Math.round(q)) : 1; haptic('light'); draw(); return true; }
-    if (a === 'less' || a === 'more') { c = a === 'more' ? Math.floor(c / st + 1.0001) * st : Math.max(st, Math.ceil(c / st - 1.0001) * st); haptic('light'); draw(); return true; }
+    if (a === 'unit') { const q = grams(); u = +el.dataset.i; c = P[u][0] === 'g' ? Math.max(1, Math.round(q)) : 1; haptic('light'); setRule(); draw(); return true; }
     if (a === 'lv') { lv[el.dataset.k] = el.dataset.v; x = Cat.tune(x0, lv); haptic('light'); draw(); return true; }
     if (a === 'bread') { bread = +el.dataset.v; haptic('light'); draw(); return true; }
     if (a === 'adapt') { closeSheet(s); recipeSheet(null, x); return true; }
@@ -126,13 +126,13 @@ function foodSheet(id, o = {}) {
       return true;
     }
   };
-  draw();
+  setRule(); draw();
 }
 
 /** Ajout ou modification à la main, sans passer par la table. */
 function quickSheet(m, it) {
-  const F = [['n', 'Nom', 'Sandwich', 'text'], ['kcal', 'Calories (kcal)', '450', 'decimal'], ['p', 'Protéines (g)', 'facultatif', 'decimal'], ['g', 'Glucides (g)', 'facultatif', 'decimal'], ['l', 'Lipides (g)', 'facultatif', 'decimal']];
-  const s = openSheet(`<div class="form">${F.map(([k, l, ph, mode]) => `<label class="${k === 'n' || k === 'kcal' ? 'full' : ''}"><span>${l}</span><input data-k="${k}" inputmode="${mode}" maxlength="80" placeholder="${ph}" value="${it && it[k] != null ? esc(k === 'n' ? it.n : f1(it[k]).replace(/\s/g, '')) : ''}"></label>`).join('')}</div><p class="err" role="alert"></p>`,
+  const F = [['n', 'Nom', 'Sandwich', 'text'], ['kcal', 'Calories (kcal)', 'à régler', 'kcal'], ['p', 'Protéines (g)', 'facultatif', 'macro'], ['g', 'Glucides (g)', 'facultatif', 'macro'], ['l', 'Lipides (g)', 'facultatif', 'macro']];
+  const s = openSheet(`<div class="form">${F.map(([k, l, ph, mode]) => `<label class="${k === 'n' || k === 'kcal' ? 'full' : ''}"><span>${l}</span><input data-k="${k}" ${mode === 'text' ? '' : ruled(mode, l.replace(/ \(.*/, ''))} maxlength="80" placeholder="${ph}" value="${it && it[k] != null ? esc(k === 'n' ? it.n : f1(it[k]).replace(/\s/g, '')) : ''}"></label>`).join('')}</div><p class="err" role="alert"></p>`,
     { title: it ? 'Modifier' : 'Ajout rapide', foot: `<button class="btn wide" data-a="ok">${it ? 'Enregistrer' : `Ajouter au ${mealName(m).toLowerCase()}`}</button>${it ? '<button class="btn wide danger" data-a="del">Retirer du journal</button>' : ''}` });
   const val = k => $(`[data-k="${k}"]`, s.el).value.trim();
   s.onAction = a => {

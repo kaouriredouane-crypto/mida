@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import vm from 'node:vm';
-import { serve, launch, open } from './helpers.mjs';
+import { serve, launch, open, rule } from './helpers.mjs';
 
 const window = {}, ctx = vm.createContext({ window });
 for (const f of ['calc.js', 'track.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx);
@@ -49,11 +49,11 @@ test('écran : première pesée, correction, suppression, annulation, profil qui
   const o = await open(b, srv.url, { state: { profile } }), p = o.page;
   assert.equal(await p.locator('.wgh').count(), 0, 'pas de rappel avant la première pesée');
   await go(o, 'suivi'); await p.click('[data-a="weigh"]');
-  await p.click('[data-a="w-ok"]'); assert.match(await p.textContent('#w-hint'), /Indique/);
+  assert.equal(await p.inputValue('#w-kg'), '82'); await p.click('[data-a="w-only"]'); await p.click('[data-a="w-ok"]'); assert.match(await p.textContent('#w-hint'), /Indique/); await p.click('[data-a="w-only"]');
   await p.fill('#w-kg', '820'); await p.click('[data-a="w-ok"]'); assert.match(await p.textContent('#w-hint'), /entre 30 et 300/);
   await p.fill('#w-kg', '81,4'); await p.fill('#w-day', key(-1)); await p.click('[data-a="w-ok"]');
   await p.waitForSelector('.hero'); assert.match(await p.textContent('.hero'), /81,4/); assert.equal(await p.evaluate(() => S.profile.weight), 81.4);
-  await go(o, 'journal'); await p.click('.wgh'); await p.fill('#w-kg', '81,0'); await p.fill('#w-waist', '91'); await p.click('[data-a="w-ok"]');
+  await go(o, 'journal'); await p.click('.wgh'); await p.fill('#w-kg', '81,0'); await rule(p, '#w-waist', '91'); await p.click('[data-a="w-ok"]');
   await go(o, 'suivi'); await p.waitForSelector('.chart .tl'); await p.click('[data-a="tr-list"]'); assert.equal(await p.locator('.sheet .row').count(), 2);
   await p.click('.sheet .row >> nth=0'); await p.click('[data-a="w-del"]'); await p.waitForSelector('[data-a="undo"]'); assert.equal(await p.evaluate(() => Object.keys(S.weights).length), 1);
   await p.click('[data-a="undo"]'); assert.equal(await p.evaluate(() => Object.keys(S.weights).length), 2);

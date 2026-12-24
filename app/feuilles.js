@@ -43,7 +43,7 @@ function enableSwipe(s) {
     const t = e.touches[0];
     const onBody = body.contains(e.target);
     if (onBody && body.scrollTop > 0) { g = null; return; }
-    if (e.target.closest('input, textarea, .chips, .seg')) { g = null; return; }
+    if (e.target.closest('input, textarea, .chips, .seg, .rg-track')) { g = null; return; }
     g = { y0: t.clientY, x0: t.clientX, y: t.clientY, t: performance.now(), v: 0, dy: 0, onBody, mode: null };
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
