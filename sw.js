@@ -2,14 +2,15 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.7.0-8e38dd37';
+const VERSION = 'mida-1.7.1-4c1e12a7';
 const FILES = {
-  'index.html': '87660849006e7c48',
-  'app.css': 'faecd90d5704eecd',
+  'index.html': '7d3520b226442ca7',
+  'app.css': '62a2364b17559122',
   'app/actions.js': 'dfb6a4aa781b9085',
   'app/aliments.js': '8dd37bdfc9c1c0bf',
-  'app/base.js': 'c8c9ddb3961f3e7e',
-  'app/feuilles.js': 'cea1752a8b9c6dd6',
+  'app/base.js': 'f062925e67a2eef3',
+  'app/ecran.js': 'c6ffd9187a1d1ff1',
+  'app/feuilles.js': '00b969e3d675a36d',
   'app/journal.js': '7544942810f0aba9',
   'app/menus.js': '204c0d22b654e402',
   'app/profil.js': '2fceff7096b1c551',

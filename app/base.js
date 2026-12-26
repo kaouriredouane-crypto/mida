@@ -86,7 +86,7 @@ function toast(msg, undo) {
 
 let tab = 'journal', day = today(), seenToday = day;
 function render(anim) {
-  const v = $('#view');
+  const v = $('#view'); if (anim) Ecran.release(v);
   v.innerHTML = { journal: viewJournal, menus: viewMenus, suivi: viewTrack, aliments: viewFoods, profil: viewProfile }[tab]();
   if (tab === 'suivi') bindChart(v);
   if (anim) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
