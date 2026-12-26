@@ -87,3 +87,36 @@ test('favoris, recette du plat, et boutons assez grands', async () => {
   for (const t of ['journal', 'menus', 'suivi', 'profil', 'aliments']) { await page.click(`.tab[data-tab="${t}"]`); assert.deepEqual(await small(), [], t); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), t); }
   await done(o);
 });
+
+/* iOS 26 : la hauteur reste celle laissée par le clavier. On l'imite en réduisant la fenêtre sans champ actif. */
+const installed = `Object.defineProperty(navigator, 'standalone', { get: () => true });`;
+const bottomOf = (page, q) => page.evaluate(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom), q);
+const backAt = (page, h) => page.waitForFunction(h => Math.round(document.querySelector('#tabbar').getBoundingClientRect().bottom) === h, h);
+const vtall = page => page.evaluate(() => document.documentElement.style.getPropertyValue('--vtall'));
+
+test('hauteur d\'écran bloquée après le clavier : la barre du bas revient à sa place', async () => {
+  const o = await open(browser, srv.url, { state: { profile }, init: installed }), { page } = o, { width, height: H } = page.viewportSize();
+  await page.click('.tab[data-tab="profil"]'); assert.equal(await bottomOf(page, '#tabbar'), H); await page.evaluate(() => scrollTo(0, 120)); await page.waitForTimeout(300);
+  await page.setViewportSize({ width, height: H - 250 }); await backAt(page, H); assert.equal(await page.evaluate(() => scrollY), 120, 'la page ne bouge pas');
+  await page.evaluate(() => { openSheet('x', { title: 'Essai', full: true }); }); await page.waitForTimeout(600); assert.equal(await bottomOf(page, '.sheet'), H); assert.ok(await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().top) < 80);
+  await page.evaluate(() => { closeSheet(); toast('Essai'); }); await page.waitForTimeout(450); assert.ok(await bottomOf(page, '#toast') > H - 120);
+  // jamais sous l'écran, même si le décalage n'est pas encore retiré
+  await page.setViewportSize({ width, height: H }); await page.evaluate(h => document.documentElement.style.setProperty('--vtall', h + 'px'), H); assert.equal(await bottomOf(page, '#tabbar'), H);
+  await page.waitForTimeout(500); assert.equal(await bottomOf(page, '#tabbar'), H); await done(o);
+});
+
+test('hauteur d\'écran : rien ne bouge pendant la saisie, ni dans le navigateur', async () => {
+  for (const init of [installed, undefined]) {
+    const o = await open(browser, srv.url, { state: { profile }, init }), { page } = o, { width, height: H } = page.viewportSize();
+    await page.click('.tab[data-tab="aliments"]'); if (init) await page.focus('[data-f="q"]');
+    await page.setViewportSize({ width, height: H - 250 }); await page.waitForTimeout(1800); assert.equal(await vtall(page), '');
+    if (init) { assert.equal(await page.evaluate(() => document.activeElement.dataset.f), 'q'); await page.evaluate(() => document.activeElement.blur()); await backAt(page, H); }
+    await done(o);
+  }
+});
+
+test('hauteur d\'écran : nombre tapé sur une règle, le champ garde sa valeur et la barre revient', async () => {
+  const o = await open(browser, srv.url, { state: { profile }, init: installed }), { page } = o, { width, height: H } = page.viewportSize();
+  await page.click('.tab[data-tab="profil"]'); await page.click('[data-k="height"]'); await page.fill('.sheet .rg-in', '181'); await page.setViewportSize({ width, height: H - 250 });
+  await page.click('.sheet [data-a="n-ok"]'); await backAt(page, H); assert.equal(await page.evaluate(() => S.profile.height), 181); await done(o);
+});
