@@ -102,6 +102,12 @@ window.MidaStore = (function () {
     if (!name || kcal == null) return null;
     const srv = v(x.srv, 2000); return { id: x.id, name, kcal, p: v(x.p, 100), g: v(x.g, 100), l: v(x.l, 100), f: v(x.f, 100), srv: srv >= 1 ? srv : null };
   }
+  /** Activités d'un jour. Hors bornes ou inconnue : écartée. */
+  const acts = x => (Array.isArray(x) ? x : []).slice(0, 20).map(a => {
+    if (!isObj(a) || !(a.t === 'autre' || Object.hasOwn(C.ACTS, a.t)) || typeof a.kcal !== 'number' || !(a.kcal > 0 && a.kcal <= 20000)) return null;
+    const own = a.own === true || a.t === 'autre', min = typeof a.min === 'number' && a.min >= 1 && a.min <= 720 ? Math.round(a.min) : null; if (!own && min == null) return null;
+    return { id: id(a.id) || uid(), t: a.t, lv: Number.isInteger(a.lv) && a.t !== 'autre' && C.ACTS[a.t].lv[a.lv] ? a.lv : 0, min: own ? null : min, kcal: Math.round(a.kcal), own };
+  }).filter(Boolean);
   const isDay = k => typeof k === 'string' && DAY_RE.test(k);
   const fasts = x => (Array.isArray(x) ? x : []).filter(r => isObj(r) && isDay(r.from) && Number.isInteger(r.days) && r.days >= 1 && r.days <= 30).map(r => ({ from: r.from, days: r.days })).sort((a, b) => a.from < b.from ? -1 : 1).slice(-50);
   function sanitize(d, defaults) {
@@ -110,8 +116,8 @@ window.MidaStore = (function () {
     const days = {};
     if (isObj(d.days)) Object.keys(d.days).filter(k => DAY_RE.test(k)).slice(0, 8000).forEach(k => {
       const x = d.days[k]; if (!isObj(x)) return;
-      const items = (Array.isArray(x.items) ? x.items : []).slice(0, 200).map(item).filter(Boolean);
-      if (items.length || x.train === true || x.set === true || x.nofast === true) { days[k] = { train: x.train === true, items }; if (x.set === true) days[k].set = true; if (x.nofast === true) days[k].nofast = true; }
+      const items = (Array.isArray(x.items) ? x.items : []).slice(0, 200).map(item).filter(Boolean), ac = acts(x.acts);
+      if (items.length || ac.length || x.train === true || x.set === true || x.nofast === true) { days[k] = { train: x.train === true, items }; if (ac.length) days[k].acts = ac; if (x.set === true) days[k].set = true; if (x.nofast === true) days[k].nofast = true; }
     });
     const year = new Date().getFullYear();
     return {

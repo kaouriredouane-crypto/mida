@@ -2,25 +2,26 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.7.1-4c1e12a7';
+const VERSION = 'mida-1.8.0-55fbdc4e';
 const FILES = {
-  'index.html': '7d3520b226442ca7',
-  'app.css': '62a2364b17559122',
-  'app/actions.js': 'dfb6a4aa781b9085',
+  'index.html': 'b4d140d33c657b81',
+  'app.css': 'd1ac94008f9e69e1',
+  'app/actions.js': '0c20c5bc35e4cdeb',
+  'app/activites.js': '6b53b992afe9c221',
   'app/aliments.js': '8dd37bdfc9c1c0bf',
-  'app/base.js': 'f062925e67a2eef3',
+  'app/base.js': 'a3bc541ef2df86dc',
   'app/ecran.js': 'c6ffd9187a1d1ff1',
   'app/feuilles.js': '00b969e3d675a36d',
-  'app/journal.js': '7544942810f0aba9',
+  'app/journal.js': '62ad89a7ee99429d',
   'app/menus.js': '204c0d22b654e402',
   'app/profil.js': '2fceff7096b1c551',
   'app/ramadan.js': '4eb498d23ae9bb74',
   'app/recettes.js': 'c93606c1c3c7d07d',
-  'app/regles.js': '52bdb2045810605c',
+  'app/regles.js': 'ed951a7df105bc02',
   'app/scan.js': 'ee06ce00e59838f1',
-  'app/suivi.js': 'd880bd88abbaaf15',
+  'app/suivi.js': '24ee65cc5a7ef74b',
   'barcode.js': '3ea290ef836fd1ea',
-  'calc.js': 'a0f7b09c181817ab',
+  'calc.js': '4f878742744ed02d',
   'catalog.js': 'b88641db375a7c81',
   'diag.js': '79088121bfea55c9',
   'dishes.js': 'ffafb77dcdcff50a',
@@ -31,8 +32,8 @@ const FILES = {
   'manifest.webmanifest': 'bef48ee3c9572ef3',
   'planner.js': '943ce22d3c9d6a49',
   'ruler.js': '2f8451bfdc3d6892',
-  'store.js': '362a52c0e52ddc0d',
-  'track.js': '18d42415b92cf6cd',
+  'store.js': '3a1f5820f384bf7a',
+  'track.js': 'a0a45c7d014bdb0d',
 };
 // --- fin du bloc ---
 

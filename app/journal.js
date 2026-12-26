@@ -45,7 +45,7 @@ function viewJournal() {
     ${weekStrip()}
     ${ramadanNote()}${reviewNote()}
     <section class="card day">${star(tot.kcal, t)}${t || d.items.length ? macroBars(tot, t) : ''}
-      ${t ? `<button class="train ${d.train ? 'on' : ''}" data-a="train" aria-pressed="${d.train}">${ICON.dumb}<span><b>${d.train ? 'Jour de séance' : day === today() ? 'Séance aujourd\'hui ?' : 'Séance ce jour-là ?'}</b><em>${d.train ? 'Glucides augmentés pour l\'entraînement' : 'Touche pour augmenter les glucides'}</em></span></button>`
+      ${t ? `<button class="train ${d.train ? 'on' : ''}" data-a="train" aria-pressed="${d.train}">${ICON.dumb}<span><b>${d.train ? 'Jour de séance' : day === today() ? 'Séance aujourd\'hui ?' : 'Séance ce jour-là ?'}</b><em>${d.train ? 'Glucides augmentés pour l\'entraînement' : 'Touche pour augmenter les glucides'}</em></span></button>${actRows()}`
       : `<div class="ask"><p>Indique ta taille, ton poids et ton but : Mida calcule tes calories et tes protéines.</p><button class="btn" data-a="go-profile">Calculer mon objectif</button></div>`}</section>
     ${mealsOf(day).map(mealCard).join('')}`;
 }

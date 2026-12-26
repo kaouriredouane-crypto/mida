@@ -7,6 +7,7 @@ const actions = {
   item: el => editItem(el.dataset.id),
   same: el => sameAsBefore(el.dataset.m),
   train: () => { const d = editDay(day); d.train = !d.train; d.set = true; save(); haptic('medium'); render(); },
+  act: el => actSheet(el.dataset.id),
   'log-plan': el => logMeal(day, el.dataset.m),
   'mn-log': el => logMeal(menuDate(), el.dataset.m),
   'mn-day': el => { menuDay = +el.dataset.i; haptic('light'); render(); },

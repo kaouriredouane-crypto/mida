@@ -77,6 +77,7 @@ h3 { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 24px 4px 8p
 .train { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 15px; background: var(--soft); color: var(--ink-2); }
 .train b { display: block; font-size: 15px; color: var(--ink); } .train em { font-size: 13px; }
 .train.on { background: var(--main-soft); color: var(--main); } .train.on em { color: var(--ink-2); }
+.train.act:not(.on) svg { color: var(--main); } .chips.wrap { flex-wrap: wrap; overflow: visible; margin: 0 0 14px; padding: 0; } #ac-lv .hint { margin: 8px 0 0; text-align: center; } #ac-lv + .card { margin-top: 12px; } .acr { margin: 12px 0 0; text-align: center; font-size: 15px; color: var(--ink-2); } #ac-min, #ac-kcal { margin-bottom: 0; } .acr b { font-weight: 760; }
 .ask { font-size: 15px; color: var(--ink-2); display: grid; gap: 12px; } .ask .btn { font-size: 15px; padding: 8px 12px; min-height: 48px; }
 .day:has(.ask):has(.macros) .ask { grid-column: 1 / -1; }
 
