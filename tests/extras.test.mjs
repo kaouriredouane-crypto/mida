@@ -111,3 +111,13 @@ test('données piégées : jours de jeûne et produits nettoyés', async () => {
   const x = '<img src=x>', o = await open(b, srv.url, { state: { profile, fasts: [{ from: x, days: 30 }, { from: '2026-02-18', days: 400 }, { from: '2026-02-18', days: 30 }, null], products: [{ id: x, name: 'a', kcal: 1 }, { id: 'b-12345678', name: x, kcal: 1e9 }, { id: 'b-12345678', name: 'Ok', kcal: 100, p: -4 }], meta: { hideRam: x } } });
   assert.deepEqual(await o.page.evaluate(() => [S.fasts, S.products, S.meta.hideRam]), [[{ from: '2026-02-18', days: 30 }], [{ id: 'b-12345678', name: 'Ok', kcal: 100, p: null, g: null, l: null, f: null, srv: null }], null]); await o.ctx.close();
 });
+
+test('champ en cours de saisie : ni une feuille déjà fermée ni la vibration de l\'iPhone ne lui prennent la main', async () => {
+  const o = await open(b, srv.url, { state: { profile }, init: () => Object.defineProperty(Navigator.prototype, 'vibrate', { value: undefined }) }), p = o.page;
+  const who = f => p.evaluate(async f => { const c = openSheet('<input id="champ">', { title: 'b' }).el.querySelector('#champ'); if (f === 'warn') { haptic('warn'); c.focus(); } else { c.focus(); haptic('light'); } const l = [document.activeElement === c]; await new Promise(r => setTimeout(r, 160)); return [...l, document.activeElement === c]; }, f);
+  await p.evaluate(() => closeSheet(openSheet('<p>Recherche</p>', { title: 'a' })));
+  for (const f of ['light', 'warn']) assert.deepEqual(await who(f), [true, true], f);
+  // sans champ actif, l'interrupteur invisible ne garde pas la main
+  assert.notEqual(await p.evaluate(() => { document.activeElement.blur(); haptic('light'); return document.activeElement.type; }), 'checkbox');
+  assert.deepEqual(o.errors, []); await o.ctx.close();
+});

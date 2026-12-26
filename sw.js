@@ -2,14 +2,14 @@
    L'app est servie depuis un cache complet : tous ses fichiers viennent de la même version.
    Une nouvelle version est téléchargée à part, chaque fichier est vérifié, puis elle attend l'accord de l'utilisateur. */
 // --- bloc écrit par « npm run release », ne pas modifier à la main ---
-const VERSION = 'mida-1.7.0-29979b72';
+const VERSION = 'mida-1.7.0-8e38dd37';
 const FILES = {
   'index.html': '87660849006e7c48',
   'app.css': 'faecd90d5704eecd',
   'app/actions.js': 'dfb6a4aa781b9085',
   'app/aliments.js': '8dd37bdfc9c1c0bf',
   'app/base.js': 'c8c9ddb3961f3e7e',
-  'app/feuilles.js': '623991e893053ce3',
+  'app/feuilles.js': 'cea1752a8b9c6dd6',
   'app/journal.js': '7544942810f0aba9',
   'app/menus.js': '204c0d22b654e402',
   'app/profil.js': '2fceff7096b1c551',
@@ -24,7 +24,7 @@ const FILES = {
   'diag.js': '79088121bfea55c9',
   'dishes.js': 'ffafb77dcdcff50a',
   'foods.js': '74e7f39abd28d92c',
-  'fx.js': '298393db2ce36dfe',
+  'fx.js': '0ddc6b7dac48bf2b',
   'icons/apple-touch-icon.png': '596696e562c92c1f',
   'icons/icon-192.png': 'd45b9119b3045bea',
   'manifest.webmanifest': 'bef48ee3c9572ef3',
