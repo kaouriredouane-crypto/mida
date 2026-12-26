@@ -84,7 +84,7 @@ window.MidaPlanner = (function () {
 
   /* ---------- Plats principaux ---------- */
   // accompagnements : p pain, s salade, r riz, f fromage blanc, d fruit
-  const COOKED = { 'tajine-poulet-olives': 'psf', 'tajine-poulet-legumes': 'pf', 'poulet-citron': 'sf', 'poulet-roti': 'psd', 'couscous-poulet': 'f', rfissa: 'f', 'tajine-viande-legumes': 'pd', 'tajine-viande-olives': 'psd', 'tajine-petits-pois': 'pf', 'tajine-kefta': 'psd', 'tajine-viande-pruneaux': 'psd', 'tajine-abricots': 'psd', 'couscous-viande': 'f', moussaka: 'sf', 'pates-bolognaise': 'sf', 'tajine-poisson': 'pf', 'poisson-four': 'psf', paella: 'sf', loubia: 'psf', aadess: 'psf', 'couscous-legumes': 'f', 'pastilla-poulet': 'sf' };
+  const COOKED = { 'tajine-poulet-olives': 'psf', 'tajine-poulet-legumes': 'pf', 'poulet-citron': 'sf', 'poulet-roti': 'psd', 'couscous-poulet': 'f', rfissa: 'f', 'tajine-viande-legumes': 'pd', 'tajine-viande-olives': 'psd', 'tajine-petits-pois': 'pf', 'tajine-kefta': 'psd', 'tajine-viande-pruneaux': 'psd', 'tajine-abricots': 'psd', 'couscous-viande': 'f', moussaka: 'sf', 'pates-bolognaise': 'sf', 'tajine-poisson': 'pf', 'tajine-pil-pil': 'psf', 'poisson-four': 'psf', paella: 'sf', loubia: 'psf', aadess: 'psf', 'couscous-legumes': 'f', 'pastilla-poulet': 'sf' };
   const QUICK = {
     'brochettes-poulet': [2, 4, 'psd'], 'brochettes-kefta': [2, 3, 'psd'], 'sardines-grillees': [4, 7, 'psd'], 'saumon-legumes': [0, 1.5, 'd'], 'salade-nicoise': [0, 1.5, 'pf'], 'salade-poulet': [0, 1.5, 'pf'],
     souvlaki: [0, 1.25, 'd'], 'riz-legumes-poulet': [0, 1.25, 'd'], 'oeufs-tomate': [0, 1.75, 'psf'], omelette: [0, 1, 'psf'], 'bocadillo-thon': [0, 1.25, 'd'], tortilla: [2, 3, 'sf'], harira: [0, 2, 'pef'], bissara: [0, 1.5, 'pef'],
