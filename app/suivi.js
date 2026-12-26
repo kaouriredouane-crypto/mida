@@ -14,7 +14,7 @@ const dayFacts = k => { const d = S.days[k]; if (!d || !d.items.length) return n
 function review() {
   const now = today(), t = target(false); if (!t) return { state: 'profile' };
   const first = Object.keys(S.days).filter(k => k < now && k >= dshift(now, -60)).sort().find(k => Track.full(dayFacts(k))) || null;
-  return Track.review({ weights: S.weights, day: dayFacts, target: a => Calc.target(S.profile, false, new Date(), a).kcal, tdee: t.tdee, adj: adjAt(now), pct: t.pct, checks: S.checks, today: now, first });
+  return Track.review({ weights: S.weights, day: dayFacts, target: a => Calc.target(S.profile, false, new Date(), a).kcal, tdee: t.tdee, adj: adjAt(now), pct: t.pct, checks: S.checks, today: now, first, act: actKcal, back: Calc.backShare(S.profile) });
 }
 /** Rappel au journal, seulement pour qui se pèse déjà : la pesée du jour, ou un bilan prêt. */
 function reviewNote() {
@@ -81,7 +81,7 @@ function reviewCard() {
   if (r.state === 'profile') return `${h}<section class="card goal"><p>Remplis ton profil : le bilan compare ton poids à ton objectif.</p><button class="btn wide" data-a="go-profile">Remplir mon profil</button></section>`;
   if (r.state === 'early' || r.state === 'data') return `${h}<section class="card goal"><h2>${r.state === 'early' ? `Prochain bilan le ${DL.format(dparse(r.due)).replace(/ \d{4}$/, '')}` : r.due > today() ? 'Le bilan se prépare' : 'Il manque un peu de matière'}</h2><p>Mida compare ce que tu manges à ton poids réel, puis te propose, ou non, de corriger tes calories.</p>
     ${meter(r.w, r.needW, 'Pesées en deux semaines')}${meter(r.d, r.needD, 'Journées bien notées')}<p class="hint">Une journée compte à partir de deux repas notés.</p></section>`;
-  const why = `<details><summary>D'où vient ce résultat ?</summary><p>Sur ${r.days} jours, tu as noté ${f0(r.intake)} kcal par jour en moyenne et ton poids suit : ${rateText(r.rate)}. Ta dépense réelle serait donc proche de ${f0(r.obs)} kcal. Mida ne corrige qu'une partie de l'écart, d'autant moins que tes pesées sont dispersées. Un kilo compte pour 7 700 kcal : c'est un ordre de grandeur.</p></details>`;
+  const why = `<details><summary>D'où vient ce résultat ?</summary><p>Sur ${r.days} jours, tu as noté ${f0(r.intake)} kcal par jour en moyenne et ton poids suit : ${rateText(r.rate)}. Ta dépense réelle serait donc proche de ${f0(r.obs)} kcal${r.act >= 10 ? `, dont ${f0(r.act)} pour tes activités notées` : ''}. Mida ne corrige qu'une partie de l'écart, d'autant moins que tes pesées sont dispersées. Un kilo compte pour 7 700 kcal : c'est un ordre de grandeur.</p></details>`;
   const facts = `<div class="gk"><div><b class="num">${signed(r.rate)}</b><span>kg par semaine${r.want ? `, visé ${signed(r.want)}` : ''}</span></div><div><b class="num">${f0(r.intake)}</b><span>kcal par jour, objectif ${f0(r.goal)}</span></div></div>`;
   const off = r.intake - r.goal, note = Math.abs(off) > r.goal * .08 ? `<p>Tu as mangé environ ${f0(Math.abs(off))} kcal de ${off > 0 ? 'plus' : 'moins'} que l'objectif par jour : c'est compté dans le calcul.</p>` : '';
   if (r.state === 'keep') return `${h}<section class="card goal"><h2>Ne change rien</h2>${facts}<p>${r.why === 'waist' ? `Ton tour de taille a baissé de ${f1(-r.waist)} cm : tu perds du gras même si la balance bouge peu. Couper davantage gênerait le muscle.` : 'Ton objectif colle à ta dépense réelle.'}</p>${note}${why}<button class="btn wide" data-a="tr-no">Compris</button></section>`;

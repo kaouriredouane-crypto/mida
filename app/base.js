@@ -60,8 +60,10 @@ const dayOf = k => S.days[k] || { train: !!(planned(k) || {}).train, items: [] }
 const editDay = k => S.days[k] || (S.days[k] = dayOf(k));
 /** Correction de la dépense en vigueur ce jour-là, décidée lors des bilans : le passé garde son objectif. */
 const adjAt = k => { let a = 0; for (const c of S.checks) if (c.d <= k) a = c.adj; return a; };
-const target = (train, k = today()) => Calc.target(S.profile, train, dparse(k), adjAt(k));
-const targetOf = k => target(dayOf(k).train, k);
+const target = (train, k = today(), act = 0) => Calc.target(S.profile, train, dparse(k), adjAt(k), act);
+/** Activités notées ce jour-là, et leur dépense. */
+const actsOf = k => (S.days[k] || {}).acts || [], actKcal = k => actsOf(k).reduce((a, x) => a + x.kcal, 0);
+const targetOf = k => target(dayOf(k).train, k, actKcal(k));
 
 /** Habitudes de cuisine choisies dans le profil. */
 const habits = () => ({ h: S.settings.oil, s: S.settings.sugar });

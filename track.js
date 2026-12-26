@@ -35,7 +35,8 @@ window.MidaTrack = (function () {
   const full = d => !!d && d.kcal > 0 && d.meals >= 2 && d.kcal >= .5 * d.target;
 
   /** Bilan. o : weights, day(k) → { kcal, meals, target }, target(adj) → kcal, tdee (corrigée), adj, pct,
-      checks [{ d }], today, first (premier jour du journal). */
+      checks [{ d }], today, first (premier jour du journal),
+      act(k) → calories d'activités notées, back : part rendue à l'objectif. */
   function review(o) {
     const T = dn(o.today), w = trend(o.weights).filter(x => x.n <= T), last = o.checks.length ? dn(o.checks[o.checks.length - 1].d) : null;
     if (!w.length) return { state: 'start' };
@@ -52,12 +53,14 @@ window.MidaTrack = (function () {
     if (T < due) return { state: 'early', ...have };
     if (!s) return { state: 'data', ...have };
     const r = slope(s.l), avg = f => s.ds.reduce((a, d) => a + f(d), 0) / s.ds.length, intake = avg(d => d.kcal), goal = avg(d => d.target);
+    // les activités notées ont déjà relevé l'objectif : elles ne doivent pas compter une seconde fois dans la correction
+    let act = 0; if (o.act) { for (let n = s.a; n < T; n++) act += o.act(key(n)); act /= s.days; }
     const obs = intake - r.b * KG, se = r.se * KG;
     // après chaque bilan, l'estimation est mieux assise : les suivants la bougent moins
     const prior = Math.max(110, PRIOR / Math.sqrt(1 + .6 * o.checks.filter(c => dn(c.d) > T - 100).length)), gain = prior ** 2 / (prior ** 2 + se ** 2);
-    const adj = Math.round(clamp(o.adj + clamp(gain * (obs - o.tdee), -STEP, STEP), -LIMIT, LIMIT) / 10) * 10;
+    const adj = Math.round(clamp(o.adj + clamp(gain * (obs - act - o.tdee), -STEP, STEP), -LIMIT, LIMIT) / 10) * 10;
     const kg = w[w.length - 1].t, waist = Object.keys(o.weights).filter(k => o.weights[k].waist != null && dn(k) >= s.a - 7 && dn(k) <= T).sort().map(k => o.weights[k].waist);
-    const res = { from: key(s.a), days: s.days, rate: r.b * 7, pct: r.b * 700 / kg, want: o.tdee * o.pct * 7 / KG, intake, goal, obs, adj, before: o.target(o.adj), after: o.target(adj), waist: waist.length > 1 ? waist[waist.length - 1] - waist[0] : null, w: s.l.length, d: s.ds.length, due: key(due) };
+    const res = { from: key(s.a), days: s.days, rate: r.b * 7, pct: r.b * 700 / kg, want: (o.tdee * o.pct - act * (1 - (o.back ?? 1))) * 7 / KG, act, intake, goal, obs, adj, before: o.target(o.adj), after: o.target(adj), waist: waist.length > 1 ? waist[waist.length - 1] - waist[0] : null, w: s.l.length, d: s.ds.length, due: key(due) };
     const step = res.after - res.before;
     // le poids stagne mais la taille s'affine : le gras part et le muscle vient, on ne coupe pas
     if (step < 0 && o.pct < 0 && res.waist != null && res.waist <= -1) return { ...res, state: 'keep', why: 'waist', adj: o.adj, after: res.before };

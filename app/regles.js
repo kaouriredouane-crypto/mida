@@ -17,6 +17,8 @@ const RULES = {
   macro: () => ['', 'g', 0, 100, 500, 1, 10, 11, 20, 'opt'],
   kcal100: () => ['Calories pour 100 g', 'kcal', 0, 900, 902, 5, 10, 11, 250],
   macro100: () => ['', 'g', 0, 100, 100, .5, 10, 10, 10, 'opt'],
+  minutes: () => ['Durée', 'min', 5, 240, 720, 5, 6, 11, 60],
+  burnt: () => ['Calories de ta montre', 'kcal', 10, 1500, 5000, 10, 10, 11, 300],
   srv: () => ['Une portion', 'g', 0, 500, 2000, 5, 10, 11, 30, 'opt'],
 };
 const lastWaist = () => { const k = Object.keys(S.weights).sort().reverse().find(d => S.weights[d].waist != null); return k ? S.weights[k].waist : null; };
