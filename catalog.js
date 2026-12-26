@@ -76,7 +76,7 @@ window.MidaCatalog = (function () {
     return [...r, ['g', 1]];
   }
 
-  const SYN = { hlouwa: 'douce', hlowa: 'douce', hlwa: 'douce', batata: 'pomme de terre', btata: 'pomme de terre', djaj: 'poulet', lben: 'lait fermente', tmar: 'datte', zit: 'huile', bid: 'oeuf' };
+  const SYN = { tagine: 'tajine', tajin: 'tajine', hlouwa: 'douce', hlowa: 'douce', hlwa: 'douce', batata: 'pomme de terre', btata: 'pomme de terre', djaj: 'poulet', lben: 'lait fermente', tmar: 'datte', zit: 'huile', bid: 'oeuf' };
   /** Recherche : tous les mots doivent être présents ; plats maison et noms courts d'abord. */
   function search(q, { limit = 40, boost = () => 0, only = null } = {}) {
     const words = norm(q).split(' ').filter(Boolean);
@@ -91,6 +91,7 @@ window.MidaCatalog = (function () {
           if ((' ' + x.key + ' ').includes(' ' + w + ' ')) s += 6;
         }
         if (s < 0) continue;
+        if (ws.length > 1 && (' ' + x.key + ' ').includes(' ' + ws.join(' ') + ' ')) s += 30; // l'expression exacte d'abord
         out.push([s + (x.mine ? 30 : x.pack ? 24 : x.dish ? 12 : x.common ? 22 : /preemballe|poudre|surgele|deshydrate|\bcrue?s?$/.test(x.key) ? -8 : 0) + boost(x.id, x) - x.key.length / 8, x]);
       }
       return out.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name, 'fr')).slice(0, limit).map(a => a[1]);

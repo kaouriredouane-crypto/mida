@@ -145,3 +145,8 @@ test('écran : ancienne semaine sucrée signalée puis refaite ; sucre permis au
   await p.evaluate(() => { S.plan.sugar = false; render(); }); await p.click('.note [data-a="mn-make"]'); assert.ok(!(await sweet())); assert.equal(await p.locator('.note [data-a="mn-make"]').count(), 0);
   await p.evaluate(() => menuSettings()); await p.click('[data-k="couscous"][data-v="ven"]'); assert.equal(await p.evaluate(() => S.plan.couscous), 'ven'); assert.equal(await p.getAttribute('[data-k="sugar"][data-v="0"]', 'aria-pressed'), 'true'); await done(o);
 });
+
+test('le tajine pil-pil est proposé dans les menus, compté comme poisson ; la jawhara, sucrée, jamais', () => {
+  let pil = 0; for (let k = 0; k < 40; k++) { const w = P.week(opts({ dry: true, nocous: true, friday: false, cooks: 4 }), rand(k)); for (const d of w) for (const m of Object.values(d.meals)) for (const i of m.items) { if (i.ref === 'd-tajine-pil-pil') pil++; assert.notEqual(i.ref, 'd-jawhara'); } }
+  assert.ok(pil > 0); assert.equal(P.family(Cat.get('d-tajine-pil-pil')), 'poisson');
+});
